@@ -43,7 +43,16 @@ There are four steps to choose the questions, adapted from a GEO course:
 1. **List your names.** Write down the brand, the product lines, any feature only you have, and the founder.
 2. **Collect real questions.** Start with a few seed words, such as "bakery stock", and add words buyers use, such as "for a small shop". Google Search Console and prompt research, for example in OpenSEO, give more ideas. Check them against sales calls and support tickets, because a suggested question is not proof that people ask it.
 3. **Keep the ones worth winning.** Judge each question by its business value, by what the person wants, and by how hard it is to win. Check whether AI already gives the full answer.
-4. **Group them by topic and find the gaps.** When people ask, does AI name you? When it names you, is it right? The six gaps are below.
+4. **Group them by topic and find the gaps.** When people ask, does AI name you? When it names you, is it right? Each problem is one of these six gaps:
+
+| Gap | What it means |
+|---|---|
+| Visibility | AI does not name you, or names you less than before |
+| Positioning | AI names you but gets facts wrong |
+| Topic | Buyers ask about it and you have no page |
+| Format | You have a page, but it is the wrong type, such as an article where people want a tool |
+| Off-site mentions | AI uses other sites that leave you out |
+| Brand search | Few people search for you by name |
 
 What the person wants also decides what you make:
 
@@ -122,7 +131,7 @@ These limits are also a judgement. Set them before you start, so the results can
 </details>
 
 <details>
-<summary><b>How does it choose what to fix? (The six gaps)</b></summary>
+<summary><b>How does it choose what to fix?</b></summary>
 
 Every week it checks each worked-on question from top to bottom. The first match becomes the suggested fix.
 
@@ -136,7 +145,7 @@ Every week it checks each worked-on question from top to bottom. The first match
 | The product is named in under 15% of answers, and you have no page | Topic | Write a page |
 | The product is named in under 15% of answers, and you have a page | Off-site mentions | Get listed on other sites that AI tools cite |
 
-The sixth gap is **brand search**: few people search for you by name. AI answers cannot show this, so it comes from Search Console. The demo shows it under the names in the Questions tab.
+The brand search gap is not in this table, because AI answers cannot show it. It comes from Search Console. The demo shows it under the names in the Questions tab.
 
 If more than three questions need a fix, the most urgent three come first: wrong facts, then pages you already have, then new pages, then other sites.
 
