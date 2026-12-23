@@ -90,6 +90,12 @@ tr:last-child td{border-bottom:0}
 h2.sec{font-size:22px;margin:28px 0 14px}
 .toolbar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:14px}
 .toolbar .seg{margin-bottom:0}
+.form{margin-bottom:14px}
+.form .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:12px 0}
+.form label{display:block;font-size:13px;color:var(--body)}
+.form input[type=text],.form select{display:block;width:100%;margin-top:4px;padding:8px 10px;font:inherit;font-size:14px;color:var(--fg);background:var(--bg);border:1px solid var(--quiet);border-radius:8px}
+.form .err{color:var(--act);font-size:13px;margin:0 0 10px}
+.form .err:empty{display:none}
 footer{margin-top:40px;color:var(--quiet);font-size:13px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:8px;font-size:13px}
 .slack .av{width:36px;height:36px;border-radius:8px;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
@@ -127,7 +133,7 @@ details summary{cursor:pointer;color:var(--quiet);font-size:13px;margin-top:10px
 (function(){
 'use strict';
 var G=window.GEO,R=G.RULES;
-var state={view:'how',day:38,q:null,filter:'all',engine:'all',dec:{},S:null};
+var state={view:'how',day:38,q:null,filter:'all',engine:'all',dec:{},adding:false,undo:null,S:null};
 var VIEWS=[['how','How it works'],['dashboard','Dashboard'],['actions','Actions'],['questions','Questions'],['answers','Answer log'],['competitors','Competitors'],['slack','Weekly report']];
 
 /* ---------- helpers ---------- */
@@ -159,7 +165,8 @@ function vHow(){
    [['Described wrongly '+R.wrongFacts+' or more times','facts'],['Mention rate drops '+R.drop+' points in 14 days','refresh'],['Our page is cited, but we are not named','name'],['Named under '+R.low+'%, no page on the topic','write'],['Named under '+R.low+'%, page exists','offsite']]
    .map(function(x){return '<tr><td class="small">'+x[0]+'</td><td>'+G.KINDS[x[1]].name+'</td></tr>';}).join('')+
    '<tr><td class="small">Named in '+R.leaveAlone+'% or more</td><td class="muted">Leave it alone</td></tr></tbody></table>'+
-   '<p class="note" style="margin-top:14px">Try the slider above. Then decline some actions in the Actions tab and move to day 60: the lift shrinks, because those pages were never changed.</p></section></div>';
+   '<p class="note" style="margin-top:14px">Try the slider above. Then decline some actions in the Actions tab and move to day 60: the lift shrinks, because those pages were never changed.</p></section>'+
+  '<section class="panel c12"><h2>Where the questions come from</h2><table><thead><tr><th>Source</th><th>What to look for</th><th>Questions here</th></tr></thead><tbody>'+Object.keys(G.SOURCES).map(function(k){return '<tr><td>'+G.SOURCES[k].name+'</td><td class="small">'+G.SOURCES[k].how+'</td><td class="num">'+G.QUESTIONS.filter(function(q){return q.source===k;}).length+'</td></tr>';}).join('')+'</tbody></table><p class="note" style="margin-top:14px">The questions and sources in this demo are made up. You can add and delete questions in the Questions tab.</p></section></div>';
 }
 function flow(){
   function box(x,y,t,q,col){return '<rect class="box" x="'+x+'" y="'+y+'" width="236" height="84" rx="10" style="stroke:'+(col||'var(--line)')+'"/><text x="'+(x+14)+'" y="'+(y+25)+'" font-weight="600">'+t+'</text>'+q.map(function(l,i){return '<text class="q" x="'+(x+14)+'" y="'+(y+46+i*17)+'">'+l+'</text>';}).join('');}
@@ -220,13 +227,55 @@ function vActions(){
 function buttons(i){return '<div class="act-row"><button class="btn" data-dec="yes" data-key="'+i.key+'" aria-pressed="'+(i.status==='Approved')+'">Approve</button><button class="btn sec" data-dec="no" data-key="'+i.key+'" aria-pressed="'+(i.status==='Declined')+'">Decline</button></div>';}
 function qRate(q,from,to){return G.mentionRate(G.between(state.S.log,from,to).filter(function(a){return a.q.id===q.id;}));}
 
+function options(list){return list.map(function(o){return '<option value="'+o[0]+'">'+o[1]+'</option>';}).join('');}
+function addForm(){
+  return '<form class="panel form" id="addForm" novalidate><h2>Add a question</h2><label>Question, in the words a buyer would use<input type="text" name="text" maxlength="140" autocomplete="off"></label><div class="fields">'+
+   '<label>Topic<select name="topic">'+options(G.TOPICS.map(function(t){return [t,t];}))+'</select></label>'+
+   '<label>Where it came from<select name="source">'+options(Object.keys(G.SOURCES).map(function(k){return [k,G.SOURCES[k].name];}))+'</select></label>'+
+   '<label>Group<select name="group">'+options([['work','Worked on'],['ctl','Control']])+'</select></label>'+
+   '<label>Do we have a page on it?<select name="page">'+options([['no','No'],['yes','Yes']])+'</select></label></div>'+
+   '<p class="err" id="addErr" role="alert"></p><button class="btn" type="submit">Add question</button> <button class="btn sec" type="button" data-bank="cancel">Cancel</button></form>';
+}
 function vQuestions(){
   var rows=win(),opts=[['all','All'],['work','Worked on'],['ctl','Control']];
-  var qs=G.QUESTIONS.filter(function(q){return state.filter==='all'||(state.filter==='ctl')===!!q.control;});
-  return '<div class="seg" role="group" aria-label="Group">'+opts.map(function(o){return '<button data-filter="'+o[0]+'" aria-pressed="'+(state.filter===o[0])+'">'+o[1]+'</button>';}).join('')+'</div><div class="tw"><table><thead><tr><th>Question</th><th>Topic</th><th>Group</th><th>Mention rate</th><th>Since baseline</th><th>Reading</th></tr></thead><tbody>'+qs.map(function(q){
+  var qs=G.QUESTIONS.filter(function(q){return state.filter==='all'||(state.filter==='ctl')===!!q.control;}).sort(function(a,b){return !!b.added-!!a.added;});
+  return '<div class="toolbar"><div class="seg" role="group" aria-label="Group">'+opts.map(function(o){return '<button data-filter="'+o[0]+'" aria-pressed="'+(state.filter===o[0])+'">'+o[1]+'</button>';}).join('')+'</div><div class="act-row" style="margin:0">'+
+   (state.undo?'<button class="btn sec" data-bank="undo">Undo delete</button>':'')+(edited()?'<button class="btn sec" data-bank="reset">Reset questions</button>':'')+(state.adding?'':'<button class="btn" data-bank="add">Add question</button>')+'</div></div>'+
+  (state.adding?addForm():'')+
+  '<p class="note" style="margin:0 0 14px">Changes are saved in this browser only. The demo simulates an added question from day 1. In a real pilot, lock the list before day '+R.baselineDays+': deleting weak questions later would make the result look better than it is.</p>'+
+  '<div class="tw"><table><thead><tr><th>Question</th><th>Topic</th><th>Group</th><th>Mention rate</th><th>Since baseline</th><th>Reading</th><th></th></tr></thead><tbody>'+qs.map(function(q){
     var r=G.mentionRate(rows.filter(function(a){return a.q.id===q.id;})),d=r-qRate(q,1,R.baselineDays);
-    return '<tr><td>'+qLink(q)+'</td><td class="small">'+q.topic+'</td><td>'+group(q)+'</td><td class="num">'+p0(r)+'</td><td class="num '+cls(d)+'">'+pts(d)+'</td><td class="small">'+reading(q)+'</td></tr>';}).join('')+'</tbody></table></div>';
+    return '<tr><td>'+qLink(q)+'<br><span class="xs muted">'+(q.added?'Added by you, from ':'From ')+G.SOURCES[q.source].name.toLowerCase()+'</span></td><td class="small">'+q.topic+'</td><td>'+group(q)+'</td><td class="num">'+p0(r)+'</td><td class="num '+cls(d)+'">'+pts(d)+'</td><td class="small">'+reading(q)+'</td><td><button class="btn sec xs" data-del="'+q.id+'" aria-label="Delete: '+esc(q.text)+'">Delete</button></td></tr>';}).join('')+'</tbody></table></div>';
 }
+
+/* ---------- question bank edits, kept in this browser ---------- */
+var STORE='geo-tracker-questions',START=G.QUESTIONS.map(function(q){return q.id;});
+function edited(){return G.QUESTIONS.length!==START.length||G.QUESTIONS.some(function(q){return q.added;});}
+function save(){
+  var ids=G.QUESTIONS.map(function(q){return q.id;});
+  var data={removed:START.filter(function(id){return ids.indexOf(id)<0;}),added:G.QUESTIONS.filter(function(q){return q.added;}).map(function(q){return {text:q.text,topic:q.topic,source:q.source,page:!!q.page,control:!!q.control};})};
+  try{localStorage.setItem(STORE,JSON.stringify(data));}catch(e){/* storage is blocked: edits last until reload */}
+}
+function load(){
+  try{var d=JSON.parse(localStorage.getItem(STORE));if(d){d.added.forEach(G.addQuestion);d.removed.forEach(G.removeQuestion);}}catch(e){G.resetQuestions();}
+}
+function bank(what){
+  if(what==='add')state.adding=true;
+  else if(what==='cancel')state.adding=false;
+  else if(what==='reset'){G.resetQuestions();state.undo=null;save();}
+  else if(what==='undo'){G.QUESTIONS.splice(state.undo.at,0,state.undo.q);state.undo=null;save();}
+}
+function del(id){
+  var at=G.QUESTIONS.map(function(q){return q.id;}).indexOf(id),r=G.removeQuestion(id);
+  if(r.error){toast(r.error);return;}
+  state.undo={q:r.question,at:at};save();toast('Question deleted');
+}
+document.addEventListener('submit',function(e){
+  if(e.target.id!=='addForm')return;e.preventDefault();var f=e.target.elements;
+  var r=G.addQuestion({text:f.text.value,topic:f.topic.value,source:f.source.value,control:f.group.value==='ctl',page:f.page.value==='yes'});
+  if(r.error){document.getElementById('addErr').textContent=r.error;f.text.focus();return;}
+  state.adding=false;state.undo=null;state.filter='all';save();render();toast('Question added');
+});
 function reading(q){
   if(q.control)return '<span class="muted">Never worked on</span>';
   var a=state.S.done[q.id];if(a)return G.KINDS[a.kind].name+', day '+a.day;
@@ -280,13 +329,14 @@ function render(){
 }
 function toast(t){var e=document.createElement('div');e.className='toast';e.setAttribute('role','status');e.textContent=t;document.body.appendChild(e);setTimeout(function(){e.remove();},1800);}
 document.addEventListener('click',function(ev){
-  var t=ev.target.closest('[data-view],[data-q],[data-dec],[data-filter],[data-engine],#copy,#reset');if(!t)return;ev.preventDefault();var d=t.dataset;
+  var t=ev.target.closest('[data-view],[data-q],[data-dec],[data-filter],[data-engine],[data-bank],[data-del],#copy,#reset');if(!t)return;ev.preventDefault();var d=t.dataset;
   if(d.view)state.view=d.view;else if(d.q){state.q=d.q;state.view='question';}
   else if(d.dec){state.dec[d.key]=d.dec;}else if(d.filter)state.filter=d.filter;else if(d.engine)state.engine=d.engine;
+  else if(d.bank)bank(d.bank);else if(d.del)del(d.del);
   else if(t.id==='reset')state.dec={};
   else if(t.id==='copy'){var g=digest(),txt='*GEO report, day '+g.day+'*\n'+[['Where we are',g.head],['Biggest moves this week',g.moves],['Actions to approve',g.acts]].map(function(s){return '\n*'+s[0]+'*\n'+s[1].map(function(x){return '• '+x;}).join('\n');}).join('\n');
     (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(function(){toast('Copied');},function(){toast('Copy is blocked in this browser');});return;}
-  render();if(d.view||d.q)window.scrollTo(0,0);
+  render();if(d.view||d.q)window.scrollTo(0,0);if(d.bank==='add')document.querySelector('#addForm [name=text]').focus();
 });
 document.getElementById('day').addEventListener('input',function(e){state.day=+e.target.value;render();});
 document.addEventListener('mousemove',function(e){
@@ -298,6 +348,7 @@ document.addEventListener('mousemove',function(e){
   tip.innerHTML='<b>Day '+day+'</b><br>Worked on '+p0(p.worked)+'<br>Control '+p0(p.control);tip.style.display='block';
   tip.style.left=Math.min(b.width-130,cx(day)/C.W*b.width+10)+'px';tip.style.top='16px';
 });
+load();
 render();
 })();
 </script>

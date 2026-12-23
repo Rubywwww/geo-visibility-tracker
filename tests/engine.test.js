@@ -54,3 +54,28 @@ test('a falling mention rate triggers a refresh', () => {
   const rows = fake(q(1), 28, i => ({day: i + 1, named: i < 14}));
   assert.strictEqual(G.diagnose(q(1), rows, 28).kind, 'refresh');
 });
+
+const form = extra => Object.assign({text: 'How do I count sugar bags quickly?', topic: 'Waste', source: 'sales'}, extra);
+test('every starter question has a source, and every topic has a control question', () => {
+  G.QUESTIONS.forEach(x => assert.ok(G.SOURCES[x.source], x.id));
+  G.TOPICS.forEach(t => assert.ok(G.QUESTIONS.some(x => x.topic === t && x.control), t));
+});
+test('an added question is tracked, and reset removes it', () => {
+  const n = G.QUESTIONS.length, {question} = G.addQuestion(form());
+  assert.ok(G.run(14).log.some(a => a.q.id === question.id));
+  G.resetQuestions();
+  assert.strictEqual(G.QUESTIONS.length, n);
+});
+test('bad questions are refused', () => {
+  assert.match(G.addQuestion(form({text: '  '})).error, /full question/);
+  assert.match(G.addQuestion(form({text: 'Is Quillstock any good?'})).error, /Leave Quillstock out/);
+  assert.match(G.addQuestion(form({text: G.QUESTIONS[0].text.toUpperCase()})).error, /already/);
+  assert.match(G.addQuestion(form({topic: '<b>'})).error, /topic/);
+});
+test('the last question in a group cannot be deleted', () => {
+  const ids = G.QUESTIONS.filter(x => x.control).map(x => x.id);
+  const last = ids.pop();
+  ids.forEach(id => assert.ok(G.removeQuestion(id).question));
+  assert.match(G.removeQuestion(last).error, /at least one control/);
+  G.resetQuestions();
+});

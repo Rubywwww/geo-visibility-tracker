@@ -27,6 +27,23 @@ flowchart LR
   G --> B
 ```
 
+## Where the questions come from
+
+A tracked question should be one that a real buyer asks. Each question in the bank records its source:
+
+| Source | What to look for |
+|---|---|
+| Sales calls | Questions buyers ask before they choose a tool |
+| Support tickets | Questions customers ask in their own words |
+| Search data | Longer queries that already bring people to the site |
+| Forums | Questions people ask each other when no vendor is in the room |
+
+Questions do not mention the product by name, because an AI engine will nearly always name a product it was asked about. Each topic keeps at least one question in the control group.
+
+You can add and delete questions in the demo. In a real pilot, lock the list before the baseline ends. Deleting weak questions later would make the result look better than it is.
+
+The questions and sources in this demo are made up.
+
 ## How the scoring works
 
 | Measure | Rule |
@@ -74,7 +91,8 @@ Each worked-on question is checked against these rules in order. The first match
 
 - **Dashboard:** mention rate against the control group, share of voice, and results by topic and engine.
 - **Actions:** the week's proposals with the reason and a short brief. Approve or decline them and the later results change.
-- **Questions and answer log:** every tracked question, who gets named, and which pages are cited.
+- **Questions:** the question bank with the source of each question. Add or delete questions and every result updates. Changes stay in your browser.
+- **Answer log:** who gets named in each answer, and which pages are cited.
 - **Competitors and weekly report:** how each rival gets cited, and a report ready to paste into Slack.
 
 Move the slider from day 14 to day 60 to run the pilot.
