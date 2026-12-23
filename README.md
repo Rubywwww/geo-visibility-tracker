@@ -8,11 +8,11 @@ See whether AI search recommends your product, decide what to fix each week, and
 
 ## The problem
 
-People now ask ChatGPT, Google AI Mode or Perplexity "which tool should I use?" and pick from the names in the answer. If your product is not named, those buyers may never hear of it.
+People now ask ChatGPT, Google AI Mode or Perplexity "which tool should I use?" and pick from the names in the answer. 
 
 Generative engine optimization (GEO) means improving your content so that AI answers name your product. Two things make it hard to know whether GEO is working:
 
-- **Answers vary.** Ask the same question twice and you can get different names. One check proves little.
+- **Answers vary.** Ask the same question twice and you can get different names.
 - **AI tools change by themselves.** Your product can be named more often even if you did nothing.
 
 This tracker asks the same questions again and again, and uses two groups of questions to tell your work apart from luck.
@@ -23,7 +23,7 @@ Every question goes into one of two groups before you start.
 
 | | Worked-on group | Control group |
 |---|---|---|
-| **What you do** | Improve or write pages to answer these questions | Nothing. You only watch them |
+| **What you do** | Improve or write pages to answer these questions | Nothing, only watch them |
 | **Example** | "How can a bakery cut daily food waste?" | "How do I price day-old bread?" |
 | **What it shows** | What happened with your work | What would have happened anyway |
 | **In the demo** | 18 questions | 6 questions |
@@ -35,8 +35,6 @@ It works like a medical trial. One group gets the treatment, the other does not,
 - Worked-on questions name the product about 22 points more often than at the start.
 - Control questions name it about 4 points more often, although nobody touched them.
 - So about 4 points would probably have happened anyway. The other 18 are the **lift**, the part you can credit to your work.
-
-Without the control group, you would have claimed all 22.
 
 ## How it works
 
@@ -51,15 +49,15 @@ flowchart LR
   G --> B
 ```
 
-ChatGPT and Google AI Mode are asked every day, and Perplexity every week. Nothing is published until a person says yes.
+ChatGPT and Google AI Mode are asked every day, and Perplexity every week. 
 
 ## Try the demo in three minutes
 
 The demo follows Quillstock, a made-up stock tool for bakeries and cafés.
 
 1. Open **Dashboard** and drag the slider to day 14. Both groups start at about the same level, because no work has been done yet.
-2. Drag the slider to day 60. The worked-on line pulls away from the control line. That gap is the lift.
-3. Open **Actions** and decline a few earlier fixes. Go back to the Dashboard and see the lift shrink.
+2. Drag the slider to day 60. The worked-on line pulls away from the control line, and that gap is the lift.
+3. Open **Actions** and decline a few earlier fixes, then go back to the dashboard and see the lift shrink.
 4. Open **Questions** and add one of your own.
 
 ## Words used in the demo
@@ -140,9 +138,7 @@ If more than three questions need a fix, the most urgent three come first.
 
 ## What is real and what is simulated
 
-The scoring, the rules and the approval step are working code. The AI answers and the effect of each fix are simulated, so the demo shows how decisions are made. It is not proof that GEO works.
-
-A live version would need a tool that collects real AI answers, such as [OpenSEO](https://github.com/every-app/open-seo). That connection is not built.
+The scoring, the rules and the approval step are working code. The AI answers and the effect of each fix are simulated, so the demo shows how decisions are made. A live version would need a tool that collects real AI answers, such as [OpenSEO](https://github.com/every-app/open-seo). That connection is not built.
 
 ## Run it yourself
 
