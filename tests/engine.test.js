@@ -1,0 +1,56 @@
+// Run with: node --test
+const test = require('node:test');
+const assert = require('node:assert');
+const G = require('../engine.js');
+
+function declineAll(day) {
+  const dec = {};
+  for (let i = 0; i < 10; i++) G.run(day, dec).weeks.forEach(w => w.items.forEach(a => { dec[a.key] = 'no'; }));
+  return dec;
+}
+const fake = (q, n, f) => Array.from({length: n}, (_, i) => Object.assign(
+  {q, engine: G.ENGINES[0], day: 14 - (i % 14), named: false, cited: false, wrong: false, rivals: []}, f(i)));
+const q = (page) => ({id: 'x', page});
+
+test('the same inputs always give the same answers', () => {
+  assert.deepStrictEqual(G.run(40).log, G.run(40).log);
+});
+test('nothing is proposed before the baseline ends', () => {
+  assert.strictEqual(G.run(14).weeks[0].day, 14);
+});
+test('control questions are never proposed', () => {
+  G.run(60).weeks.forEach(w => w.items.forEach(i => assert.ok(!i.q.control)));
+});
+test('each report has at most three actions', () => {
+  G.run(60, declineAll(60)).weeks.forEach(w => assert.ok(w.items.length <= 3));
+});
+test('the latest week waits for a person and changes nothing until approved', () => {
+  const s = G.run(28);
+  const last = s.weeks[s.weeks.length - 1];
+  assert.ok(last.items.length > 0);
+  last.items.forEach(i => { assert.strictEqual(i.status, 'Waiting'); assert.ok(!s.done[i.q.id]); });
+});
+test('with every action declined there is no lift over the control group', () => {
+  const s = G.run(60, declineAll(60));
+  assert.deepStrictEqual(s.done, {});
+  assert.strictEqual(G.verdict(s.log, 60).label, 'Stop or rethink');
+});
+test('no verdict before day 60', () => {
+  assert.strictEqual(G.verdict(G.run(59).log, 59).label, 'Too early to call');
+});
+test('Perplexity is asked weekly, the others daily', () => {
+  const log = G.run(28).log, n = id => log.filter(a => a.engine.id === id).length / G.QUESTIONS.length;
+  assert.deepStrictEqual([n('chatgpt'), n('aimode'), n('perplexity')], [28, 28, 4]);
+});
+test('action rules', () => {
+  const kind = (question, rows) => G.diagnose(question, rows, 14).kind;
+  assert.strictEqual(kind(q(1), fake(q(1), 20, i => ({named: true, wrong: i < 3}))), 'facts');
+  assert.strictEqual(kind(q(1), fake(q(1), 20, i => ({cited: i < 5}))), 'name');
+  assert.strictEqual(kind(q(0), fake(q(0), 20, () => ({}))), 'write');
+  assert.strictEqual(kind(q(1), fake(q(1), 20, () => ({}))), 'offsite');
+  assert.strictEqual(kind(q(1), fake(q(1), 20, () => ({named: true}))), null);
+});
+test('a falling mention rate triggers a refresh', () => {
+  const rows = fake(q(1), 28, i => ({day: i + 1, named: i < 14}));
+  assert.strictEqual(G.diagnose(q(1), rows, 28).kind, 'refresh');
+});

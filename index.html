@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GEO Visibility Tracker</title>
+<style>
+:root{
+  --bg:#fbfaf7;--panel:#ffffff;--fg:#1d1d1b;--body:#45443f;--quiet:#7a786f;--line:#e6e3da;--soft:#f2efe7;
+  --acc:#2f5bd3;--acc-soft:#e7edfc;--eng:#8a5cd1;--eng-soft:#f0e9fb;--mkt:#c98a1b;--mkt-soft:#fbf1dc;
+  --act:#c23b2e;--act-soft:#fbe6e3;--nur:#2f7d5b;--nur-soft:#e2f2ea;--wat:#7a786f;--wat-soft:#efede7;
+  --r:12px;--c1:#2f5bd3;--c2:#c98a1b;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#151513;--panel:#1e1e1b;--fg:#f2f0ea;--body:#cfccc2;--quiet:#96938a;--line:#33322d;--soft:#262622;
+  --acc:#7d9cf0;--acc-soft:#22294a;--eng:#b394ea;--eng-soft:#2e2540;--mkt:#e3b04f;--mkt-soft:#3a2f17;
+  --act:#f0786b;--act-soft:#45201c;--nur:#6cc59b;--nur-soft:#1b3a2c;--wat:#a9a69c;--wat-soft:#2b2a26;--c1:#5b7fe0;--c2:#c98a1b;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 20px 64px}
+header.top{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+h1{margin:0;font-size:28px;letter-spacing:-.02em}
+h2{margin:0 0 12px;font-size:19px}
+h3{margin:0;font-size:15px}
+.sub{color:var(--quiet);margin:4px 0 0}
+.badge{display:inline-block;font-size:12px;padding:3px 10px;border-radius:999px;background:var(--mkt-soft);color:var(--fg);border:1px solid var(--line)}
+nav.tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line);margin-bottom:20px}
+nav.tabs button{border:0;background:none;padding:10px 14px;color:var(--body);border-bottom:2px solid transparent;margin-bottom:-1px}
+nav.tabs button[aria-current="page"]{color:var(--fg);font-weight:600;border-bottom-color:var(--fg)}
+.timebar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;margin-bottom:20px}
+.timebar input{flex:1;min-width:180px;accent-color:var(--acc)}
+.timebar .lbl{font-size:13px;color:var(--quiet)}
+.timebar b{font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:1/-1}
+@media(max-width:900px){.c4,.c5,.c6,.c7,.c8{grid-column:1/-1}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin-bottom:16px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.kpi .n{font-size:34px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:13px;color:var(--quiet)}
+.pill{display:inline-block;align-self:flex-start;height:fit-content;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.t-act{background:var(--act-soft);color:var(--act)}.t-nur{background:var(--nur-soft);color:var(--nur)}.t-wat{background:var(--wat-soft);color:var(--wat)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--body)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.k-a{background:var(--acc)}.k-e{background:var(--eng)}.k-m{background:var(--mkt)}
+.bar{display:flex;gap:2px;height:12px;border-radius:3px;overflow:hidden;background:var(--soft)}
+.bar span{display:block;height:100%}
+.rows{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr) 44px;gap:12px;align-items:center;padding:7px 0}
+.list .li{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.list .li:last-child{border-bottom:0}
+.muted{color:var(--quiet)}.small{font-size:13px}.xs{font-size:12px}.num{font-variant-numeric:tabular-nums}
+.up{color:var(--nur);font-weight:600}.down{color:var(--act);font-weight:600}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;font-weight:600;color:var(--quiet);text-transform:uppercase;letter-spacing:.06em;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.tw{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;border:1px solid var(--line);border-radius:10px;padding:3px;background:var(--panel);margin-bottom:14px}
+.seg button{border:0;border-radius:7px;padding:7px 14px;background:none;color:var(--body)}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.btn{border:1px solid var(--fg);background:var(--fg);color:var(--bg);border-radius:8px;padding:8px 14px;font-weight:500}
+.btn.sec{background:none;color:var(--fg)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.card h3{font-size:17px}
+.note{background:var(--soft);border-radius:10px;padding:12px 14px;font-size:13px;color:var(--body)}
+.slack{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);max-width:760px}
+.slack .hd{display:flex;gap:10px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+.slack .bd{padding:14px 18px 18px 64px}
+.slack .bd h4{margin:16px 0 6px;font-size:15px}
+.slack .bd h4:first-child{margin-top:0}
+.slack ul{margin:0;padding-left:18px}
+.slack li{margin:3px 0}
+.flow{width:100%;height:auto}
+.flow text{fill:var(--fg);font-size:13px}
+.flow .q{fill:var(--quiet);font-size:11.5px}
+.flow rect.box{fill:var(--panel);stroke:var(--line)}
+.flow path{stroke:var(--quiet);fill:none;stroke-width:1.5}
+.dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;font-size:14px}
+.dl dt{color:var(--quiet)}.dl dd{margin:0}
+.back{display:inline-block;margin-bottom:12px}
+.big{font-size:44px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.sb{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end}
+.sb .p b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+h2.sec{font-size:22px;margin:28px 0 14px}
+.toolbar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:14px}
+.toolbar .seg{margin-bottom:0}
+footer{margin-top:40px;color:var(--quiet);font-size:13px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:8px;font-size:13px}
+.slack .av{width:36px;height:36px;border-radius:8px;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.btn[aria-pressed="true"]{outline:2px solid var(--acc);outline-offset:2px}
+.act-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chart{position:relative}.chart svg{width:100%;height:auto;display:block}
+.chart text{fill:var(--quiet);font-size:12px}.chart text.v{fill:var(--fg);font-weight:600}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 4px 16px rgba(0,0,0,.12);white-space:nowrap;display:none}
+.legend .ln{width:16px;height:3px;border-radius:2px;vertical-align:3px}
+.g-ctl{background:var(--mkt-soft);color:var(--fg)}.g-work{background:var(--acc-soft);color:var(--acc)}
+.hbar{height:12px;border-radius:0 4px 4px 0;background:var(--wat);opacity:.55;min-width:2px}.hbar.us{background:var(--acc);opacity:1}
+details summary{cursor:pointer;color:var(--quiet);font-size:13px;margin-top:10px}
+.ans{white-space:normal;line-height:1.55}.ans mark{background:var(--acc-soft);color:var(--fg);border-radius:3px;padding:0 3px;font-weight:600}
+.verdict{font-size:22px;font-weight:600;margin:0 0 6px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div><h1>GEO Visibility Tracker</h1><p class="sub">Does AI search recommend Quillstock, a made-up stock tool for bakeries and cafés?</p></div>
+    <span class="badge">Demo: every brand, question and answer here is simulated</span>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="Views"></nav>
+  <div class="timebar">
+    <label class="lbl" for="day">Move through the 60-day pilot</label>
+    <input type="range" id="day" min="14" max="60" step="1" value="38">
+    <span><b id="dayLbl"></b></span>
+  </div>
+  <main id="view"></main>
+  <footer>Built as a portfolio demo. The scoring and action rules run live in your browser. No AI engine is contacted, and the results are not evidence that the method works.</footer>
+</div>
+<script src="engine.js"></script>
+<script>
+(function(){
+'use strict';
+var G=window.GEO,R=G.RULES;
+var state={view:'how',day:38,q:null,filter:'all',engine:'all',dec:{},S:null};
+var VIEWS=[['how','How it works'],['dashboard','Dashboard'],['actions','Actions'],['questions','Questions'],['answers','Answer log'],['competitors','Competitors'],['slack','Weekly report']];
+
+/* ---------- helpers ---------- */
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function p0(x){return Math.round(x)+'%';}
+function pts(x){var n=Math.round(x*10)/10;return (n>0?'+':n<0?'-':'')+Math.abs(n).toFixed(1);}
+function cls(x){return x>.5?'up':x<-.5?'down':'muted';}
+function qById(id){return G.QUESTIONS.filter(function(q){return q.id===id;})[0];}
+function qLink(q){return '<a href="#" data-q="'+q.id+'">'+esc(q.text)+'</a>';}
+function group(q){return q.control?'<span class="pill g-ctl">Control</span>':'<span class="pill g-work">Worked on</span>';}
+function status(s){return '<span class="pill '+(s==='Approved'?'t-nur':s==='Declined'?'t-act':'t-wat')+'">'+s+'</span>';}
+function win(){return G.rolling(state.S.log,state.day);}
+function lastWeek(){return state.S.weeks[state.S.weeks.length-1];}
+function windowNote(){return state.day<R.windowDays?'the first '+state.day+' days':'the last '+R.windowDays+' days';}
+
+/* ---------- views ---------- */
+function vHow(){
+  return '<div class="grid">'+
+  '<section class="panel c12"><h2>The loop</h2>'+flow()+'</section>'+
+  '<section class="panel c6"><h2>How a result is judged</h2><dl class="dl">'+
+   '<dt>Mention rate</dt><dd>The share of AI answers that name the product. Rank is not a headline number, because AI answers change order almost every time.</dd>'+
+   '<dt>28-day window</dt><dd>Every rate is a rolling average. One day of answers is mostly noise.</dd>'+
+   '<dt>Baseline</dt><dd>The first '+R.baselineDays+' days only collect. Nothing is published.</dd>'+
+   '<dt>Control group</dt><dd>'+G.QUESTIONS.filter(function(q){return q.control;}).length+' of the '+G.QUESTIONS.length+' questions are never worked on. If they rise too, the engines changed and our content did not cause it.</dd>'+
+   '<dt>Decision</dt><dd>On day '+R.lastDay+': widen it at '+R.widen+' or more points above the control group, stop under '+R.stop+', and run 30 more days in between.</dd>'+
+  '</dl></section>'+
+  '<section class="panel c6"><h2>What triggers an action</h2><table><thead><tr><th>Signal in the window</th><th>Action</th></tr></thead><tbody>'+
+   [['Described wrongly '+R.wrongFacts+' or more times','facts'],['Mention rate drops '+R.drop+' points in 14 days','refresh'],['Our page is cited, but we are not named','name'],['Named under '+R.low+'%, no page on the topic','write'],['Named under '+R.low+'%, page exists','offsite']]
+   .map(function(x){return '<tr><td class="small">'+x[0]+'</td><td>'+G.KINDS[x[1]].name+'</td></tr>';}).join('')+
+   '<tr><td class="small">Named in '+R.leaveAlone+'% or more</td><td class="muted">Leave it alone</td></tr></tbody></table>'+
+   '<p class="note" style="margin-top:14px">Try the slider above. Then decline some actions in the Actions tab and move to day 60: the lift shrinks, because those pages were never changed.</p></section></div>';
+}
+function flow(){
+  function box(x,y,t,q,col){return '<rect class="box" x="'+x+'" y="'+y+'" width="236" height="84" rx="10" style="stroke:'+(col||'var(--line)')+'"/><text x="'+(x+14)+'" y="'+(y+25)+'" font-weight="600">'+t+'</text>'+q.map(function(l,i){return '<text class="q" x="'+(x+14)+'" y="'+(y+46+i*17)+'">'+l+'</text>';}).join('');}
+  return '<svg class="flow" viewBox="0 0 1100 260" role="img" aria-label="A question bank is asked on three AI engines, answers are logged and scored, a weekly report proposes up to three actions, a person approves them, and published changes return to daily tracking"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--quiet);stroke:none"/></marker></defs>'+
+  box(10,20,'1. Question bank',['Real buyer questions,','some kept as a control group'])+box(291,20,'2. Ask the AI engines',['ChatGPT and AI Mode daily,','Perplexity weekly'],'var(--acc)')+box(572,20,'3. Answer log',['Who is named, which pages','are cited, what is wrong'])+box(853,20,'4. Scorecard',['28-day rates, compared','with the control group'])+
+  box(853,156,'5. Weekly report',['What moved, and up to','three proposed actions'])+box(572,156,'6. A person approves',['Nothing is published','without a yes'],'var(--acc)')+box(291,156,'7. Publish',['Date and change logged, so','results trace back to it'])+
+  ['M246 62H289','M527 62H570','M808 62H851','M971 104V154','M853 198H810','M572 198H529','M409 156V106'].map(function(d){return '<path d="'+d+'" marker-end="url(#ar)"/>';}).join('')+'</svg>';
+}
+
+function vDashboard(){
+  var rows=win(),L=G.lift(state.S.log,state.day),V=G.verdict(state.S.log,state.day),wait=waiting().length;
+  var sov=G.shareOfVoice(rows),max=sov[0].pct||1;
+  return '<div class="kpis">'+
+   kpi(p0(G.mentionRate(rows)),'Mention rate, all questions')+kpi('<span class="'+cls(L.gap)+'">'+pts(L.gap)+'</span>','Points of lift over the control group')+
+   kpi(p0(G.citationRate(rows)),'Answers that cite our pages')+kpi(wait,wait===1?'Action waiting for approval':'Actions waiting for approval')+'</div>'+
+  '<div class="grid"><section class="panel c8"><h2 style="margin-bottom:4px">Mention rate, 28-day rolling average</h2>'+
+   '<div class="legend"><span><i class="ln" style="background:var(--c1)"></i>Questions we work on</span><span><i class="ln" style="background:var(--c2)"></i>Control questions</span></div>'+chart()+tableView()+'</section>'+
+  '<section class="panel c4"><h2>'+(state.day<R.lastDay?'If we decided today':'Day 60 decision')+'</h2><p class="verdict">'+V.label+'</p><dl class="dl"><dt>Worked on</dt><dd class="num">'+pts(L.worked)+' points since baseline</dd><dt>Control</dt><dd class="num">'+pts(L.control)+' points since baseline</dd><dt>Lift</dt><dd class="num"><b>'+pts(L.gap)+' points</b></dd></dl>'+
+   '<p class="note" style="margin:14px 0 0">'+(state.day<R.lastDay?'The call is made on day '+R.lastDay+'. Reading it early rewards noise.':'Widen at '+R.widen+' or more, stop under '+R.stop+'.')+'</p></section>'+
+  '<section class="panel c5"><h2>Share of voice</h2><p class="xs muted" style="margin:-6px 0 8px">Share of all brand mentions in '+windowNote()+'</p>'+sov.map(function(s){return '<div class="row" style="grid-template-columns:96px minmax(0,1fr) 44px"><span class="small">'+(s.id==='us'?'<b>'+s.name+'</b>':s.name)+'</span><div class="hbar '+(s.id==='us'?'us':'')+'" style="width:'+(s.pct/max*100).toFixed(1)+'%" title="'+s.name+': '+s.n+' mentions, '+p0(s.pct)+'"></div><span class="num small" style="text-align:right">'+p0(s.pct)+'</span></div>';}).join('')+'</section>'+
+  '<section class="panel c7"><h2>Mention rate by topic and engine</h2>'+topicTable(rows)+'</section></div>';
+}
+function kpi(n,l){return '<div class="kpi"><div class="n">'+n+'</div><div class="l">'+l+'</div></div>';}
+function topicTable(rows){
+  var topics=G.QUESTIONS.map(function(q){return q.topic;}).filter(function(t,i,a){return a.indexOf(t)===i;});
+  return '<div style="overflow-x:auto"><table><thead><tr><th>Topic</th>'+G.ENGINES.map(function(e){return '<th>'+e.name+'</th>';}).join('')+'<th>Since baseline</th></tr></thead><tbody>'+topics.map(function(t){
+    var tr=rows.filter(function(a){return a.q.topic===t;}),b=G.between(state.S.log,1,R.baselineDays).filter(function(a){return a.q.topic===t;}),d=G.mentionRate(tr)-G.mentionRate(b);
+    return '<tr><td>'+t+'</td>'+G.ENGINES.map(function(e){return '<td class="num">'+p0(G.mentionRate(tr.filter(function(a){return a.engine===e;})))+'</td>';}).join('')+'<td class="num '+cls(d)+'">'+pts(d)+'</td></tr>';}).join('')+'</tbody></table></div>';
+}
+var C={W:720,H:270,l:40,r:104,t:14,b:30};
+function cx(d){return C.l+(d-R.baselineDays)/(R.lastDay-R.baselineDays)*(C.W-C.l-C.r);}
+function cy(v){return C.H-C.b-v/60*(C.H-C.t-C.b);}
+function chart(){
+  var s=G.series(state.S.log,state.day),last=s[s.length-1];
+  function line(k,col){return '<polyline fill="none" stroke="'+col+'" stroke-width="2" stroke-linejoin="round" points="'+s.map(function(p){return cx(p.day).toFixed(1)+','+cy(p[k]).toFixed(1);}).join(' ')+'"/><circle cx="'+cx(last.day)+'" cy="'+cy(last[k])+'" r="4" fill="'+col+'" stroke="var(--panel)" stroke-width="2"/>';}
+  var a=cy(last.worked),b=cy(last.control);if(Math.abs(a-b)<16){var m=(a+b)/2,s1=a<=b?-1:1;a=m+8*s1;b=m-8*s1;}
+  var marks=state.S.weeks.filter(function(w){return w.items.some(function(i){return i.status==='Approved';});}).map(function(w){return '<path d="M'+cx(w.day)+' '+(C.H-C.b-7)+'v7" stroke="var(--fg)" stroke-width="2"/>';}).join('');
+  return '<div class="chart" id="chart"><svg viewBox="0 0 '+C.W+' '+C.H+'" role="img" aria-label="Mention rate on day '+last.day+': worked-on questions '+p0(last.worked)+', control questions '+p0(last.control)+'">'+
+   [0,20,40,60].map(function(v){return '<line x1="'+C.l+'" x2="'+(C.W-C.r)+'" y1="'+cy(v)+'" y2="'+cy(v)+'" stroke="var(--line)"/><text x="'+(C.l-8)+'" y="'+(cy(v)+4)+'" text-anchor="end">'+v+'%</text>';}).join('')+
+   [14,21,28,35,42,49,56].map(function(d){return '<text x="'+cx(d)+'" y="'+(C.H-9)+'" text-anchor="middle">Day '+d+'</text>';}).join('')+marks+
+   line('control','var(--c2)')+line('worked','var(--c1)')+
+   '<text class="v" x="'+(cx(last.day)+9)+'" y="'+(a+4)+'">'+p0(last.worked)+' worked on</text><text class="v" x="'+(cx(last.day)+9)+'" y="'+(b+4)+'">'+p0(last.control)+' control</text>'+
+   '<line id="cross" y1="'+C.t+'" y2="'+(C.H-C.b)+'" stroke="var(--quiet)" stroke-dasharray="3 3" style="display:none"/></svg><div class="tip" id="tip"></div></div><p class="xs muted" style="margin:4px 0 0">Ticks along the bottom mark weeks with approved actions.</p>';
+}
+function tableView(){return '<details><summary>Show as a table</summary><table><thead><tr><th>Day</th><th>Worked on</th><th>Control</th></tr></thead><tbody>'+G.series(state.S.log,state.day).filter(function(p){return p.day%7===0||p.day===state.day;}).map(function(p){return '<tr><td class="num">'+p.day+'</td><td class="num">'+p0(p.worked)+'</td><td class="num">'+p0(p.control)+'</td></tr>';}).join('')+'</tbody></table></details>';}
+
+function waiting(){return lastWeek().items.filter(function(i){return i.status==='Waiting';});}
+function vActions(){
+  var w=lastWeek(),old=state.S.weeks.slice(0,-1).reverse();
+  var h='<p class="note" style="margin:0 0 16px">Each report proposes up to '+R.maxActions+' actions. In this demo, earlier weeks count as approved unless you declined them, and the latest week waits for you.</p><h2>Report from day '+w.day+'</h2>';
+  h+=w.items.length?'<div class="cards">'+w.items.map(function(i){return '<article class="card"><div style="display:flex;justify-content:space-between;gap:8px">'+'<span class="pill g-work">'+G.KINDS[i.kind].name+'</span>'+status(i.status)+'</div><h3>'+qLink(i.q)+'</h3><p class="small" style="margin:0"><b>Why:</b> '+esc(i.why)+'</p><p class="small" style="margin:0"><b>Brief:</b> '+G.KINDS[i.kind].brief+'</p>'+buttons(i)+'</article>';}).join('')+'</div>':'<p class="panel muted">No question triggered a rule this week, so there is nothing to approve.</p>';
+  if(old.length)h+='<h2 class="sec">Earlier actions</h2><div class="tw"><table><thead><tr><th>Day</th><th>Question</th><th>Action</th><th>14 days before</th><th>Latest 14 days</th><th>Status</th><th></th></tr></thead><tbody>'+old.map(function(wk){return wk.items.map(function(i){
+    var ready=i.status==='Approved'&&state.day>=i.day+G.KINDS[i.kind].lag+7,b=qRate(i.q,i.day-13,i.day),n=qRate(i.q,state.day-13,state.day);
+    return '<tr><td class="num">'+i.day+'</td><td>'+qLink(i.q)+'</td><td class="small">'+G.KINDS[i.kind].name+'</td><td class="num">'+p0(b)+'</td><td class="num">'+(i.status!=='Approved'?'<span class="muted">Not changed</span>':ready?p0(n)+' <span class="xs '+cls(n-b)+'">'+pts(n-b)+'</span>':'<span class="muted">Too early</span>')+'</td><td>'+status(i.status)+'</td><td><button class="btn sec xs" data-dec="'+(i.status==='Declined'?'yes':'no')+'" data-key="'+i.key+'">'+(i.status==='Declined'?'Approve':'Decline')+'</button></td></tr>';}).join('');}).join('')+'</tbody></table></div>';
+  if(Object.keys(state.dec).length)h+='<p style="margin-top:14px"><button class="btn sec" id="reset">Reset my decisions</button></p>';
+  return h;
+}
+function buttons(i){return '<div class="act-row"><button class="btn" data-dec="yes" data-key="'+i.key+'" aria-pressed="'+(i.status==='Approved')+'">Approve</button><button class="btn sec" data-dec="no" data-key="'+i.key+'" aria-pressed="'+(i.status==='Declined')+'">Decline</button></div>';}
+function qRate(q,from,to){return G.mentionRate(G.between(state.S.log,from,to).filter(function(a){return a.q.id===q.id;}));}
+
+function vQuestions(){
+  var rows=win(),opts=[['all','All'],['work','Worked on'],['ctl','Control']];
+  var qs=G.QUESTIONS.filter(function(q){return state.filter==='all'||(state.filter==='ctl')===!!q.control;});
+  return '<div class="seg" role="group" aria-label="Group">'+opts.map(function(o){return '<button data-filter="'+o[0]+'" aria-pressed="'+(state.filter===o[0])+'">'+o[1]+'</button>';}).join('')+'</div><div class="tw"><table><thead><tr><th>Question</th><th>Topic</th><th>Group</th><th>Mention rate</th><th>Since baseline</th><th>Reading</th></tr></thead><tbody>'+qs.map(function(q){
+    var r=G.mentionRate(rows.filter(function(a){return a.q.id===q.id;})),d=r-qRate(q,1,R.baselineDays);
+    return '<tr><td>'+qLink(q)+'</td><td class="small">'+q.topic+'</td><td>'+group(q)+'</td><td class="num">'+p0(r)+'</td><td class="num '+cls(d)+'">'+pts(d)+'</td><td class="small">'+reading(q)+'</td></tr>';}).join('')+'</tbody></table></div>';
+}
+function reading(q){
+  if(q.control)return '<span class="muted">Never worked on</span>';
+  var a=state.S.done[q.id];if(a)return G.KINDS[a.kind].name+', day '+a.day;
+  return esc(G.diagnose(q,state.S.log,state.day).why);
+}
+function vQuestion(){
+  var q=qById(state.q),rows=win().filter(function(a){return a.q.id===q.id;}),latest=state.S.log.filter(function(a){return a.q.id===q.id;}).slice(-4).reverse();
+  var brands=[{n:G.BRAND.name,us:1,v:G.mentionRate(rows)}].concat(G.RIVALS.map(function(r){return {n:r.name,v:100*rows.filter(function(a){return a.rivals.indexOf(r)>=0;}).length/rows.length};})).sort(function(a,b){return b.v-a.v;});
+  return '<a href="#" class="back" data-view="questions">Back to questions</a><div class="grid"><section class="panel c7"><h2>'+esc(q.text)+'</h2><p style="margin:0">'+group(q)+' <span class="small muted">'+q.topic+'</span></p><p class="small" style="margin:14px 0 0">'+reading(q)+'</p></section>'+
+  '<section class="panel c5"><h2>Who gets named</h2>'+brands.map(function(b){return '<div class="row" style="grid-template-columns:96px minmax(0,1fr) 44px"><span class="small">'+(b.us?'<b>'+b.n+'</b>':b.n)+'</span><div class="hbar '+(b.us?'us':'')+'" style="width:'+b.v.toFixed(1)+'%"></div><span class="num small" style="text-align:right">'+p0(b.v)+'</span></div>';}).join('')+'<p class="xs muted" style="margin:8px 0 0">Share of answers in '+windowNote()+'</p></section>'+
+  '<section class="c12"><h2>Latest answers</h2>'+answers(latest)+'</section></div>';
+}
+function answers(list){
+  return '<div class="tw"><table><thead><tr><th>Day</th><th>Engine</th><th>Simulated answer</th><th>Cited pages</th></tr></thead><tbody>'+list.map(function(a){
+    var names=a.rivals.map(function(r){return r.name;});if(a.named)names.splice(Math.min(1,names.length),0,'<mark>'+G.BRAND.name+'</mark>');
+    var txt=names.length?(names.length>1?'Common options are '+names.slice(0,-1).join(', ')+' and '+names[names.length-1]+'.':'One option is '+names[0]+'.'):'It depends on your size. Start with a simple weekly count.';
+    if(a.wrong)txt+=' Quillstock only works on desktop. <span class="pill t-act">Wrong fact</span>';
+    var c=a.rivals.slice(0,2).map(function(r){return r.site;});if(a.cited)c.unshift('<b>'+G.BRAND.site+'</b>');
+    return '<tr><td class="num">'+a.day+'</td><td class="small">'+a.engine.name+'</td><td class="ans">'+(state.view==='answers'?'<span class="xs muted">'+esc(a.q.text)+'</span><br>':'')+txt+(a.cited&&!a.named?' <span class="pill t-wat">Cited, not named</span>':'')+'</td><td class="small">'+(c.join('<br>')||'<span class="muted">None</span>')+'</td></tr>';}).join('')+'</tbody></table></div>';
+}
+function vAnswers(){
+  var list=state.S.log.filter(function(a){return state.engine==='all'||a.engine.id===state.engine;}).slice(-24).reverse();
+  return '<div class="toolbar"><div class="seg" role="group" aria-label="Engine">'+[{id:'all',name:'All engines'}].concat(G.ENGINES).map(function(e){return '<button data-engine="'+e.id+'" aria-pressed="'+(state.engine===e.id)+'">'+e.name+'</button>';}).join('')+'</div><span class="small muted">Latest 24 of '+state.S.log.length.toLocaleString('en-GB')+' logged answers</span></div>'+answers(list);
+}
+function vCompetitors(){
+  var rows=win(),sov=G.shareOfVoice(rows);
+  return '<p class="note" style="margin:0 0 16px">The last column matters most. It shows whether a rival wins through its own site or through other people\'s.</p><div class="tw"><table><thead><tr><th>Competitor</th><th>Audience</th><th>Trait they push</th><th>Share of voice</th><th>Strongest topic</th><th>What gets them cited</th></tr></thead><tbody>'+G.RIVALS.map(function(r){
+    var t={};rows.forEach(function(a){if(a.rivals.indexOf(r)>=0)t[a.q.topic]=(t[a.q.topic]||0)+1;});var best=Object.keys(t).sort(function(a,b){return t[b]-t[a];})[0];
+    return '<tr><td><b>'+r.name+'</b></td><td class="small">'+r.audience+'</td><td class="small">'+r.trait+'</td><td class="num">'+p0(sov.filter(function(s){return s.id===r.id;})[0].pct)+'</td><td class="small">'+best+'</td><td class="small">'+r.wins+'</td></tr>';}).join('')+'</tbody></table></div>';
+}
+function digest(){
+  var w=lastWeek(),day=w.day,log=state.S.log.filter(function(a){return a.day<=day;}),L=G.lift(log,day),rows=G.rolling(log,day);
+  var prev=log.filter(function(a){return a.day<=day-7;});
+  var moves=G.QUESTIONS.map(function(q){function f(a){return a.q.id===q.id;}return {q:q,now:G.mentionRate(rows.filter(f)),d:G.mentionRate(rows.filter(f))-G.mentionRate(G.rolling(prev,day-7).filter(f))};}).sort(function(a,b){return Math.abs(b.d)-Math.abs(a.d);}).slice(0,3);
+  return {day:day,head:['Mention rate: '+p0(G.mentionRate(rows)),'Lift over the control group: '+pts(L.gap)+' points',day<R.lastDay?'Too early to call. Decision on day '+R.lastDay+'.':G.verdict(log,day).label],
+   moves:moves.map(function(m){return m.q.text+' '+p0(m.now)+' ('+pts(m.d)+')';}),
+   acts:w.items.length?w.items.map(function(i){return G.KINDS[i.kind].name+': '+i.q.text+' '+i.why+' ['+i.status+']';}):['Nothing to approve this week.']};
+}
+function vSlack(){
+  var d=digest();function ul(a){return '<ul>'+a.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>';}
+  return '<div class="slack"><div class="hd"><span class="av">G</span><div><b>GEO tracker</b><br><span class="xs muted">#marketing, report from day '+d.day+'</span></div></div><div class="bd"><h4>Where we are</h4>'+ul(d.head)+'<h4>Biggest moves this week</h4>'+ul(d.moves)+'<h4>Actions to approve</h4>'+ul(d.acts)+'</div></div><p style="margin-top:14px"><button class="btn" id="copy">Copy as Slack text</button></p>';
+}
+
+/* ---------- render ---------- */
+var V={how:vHow,dashboard:vDashboard,actions:vActions,questions:vQuestions,question:vQuestion,answers:vAnswers,competitors:vCompetitors,slack:vSlack};
+function render(){
+  state.S=G.run(state.day,state.dec);
+  document.getElementById('tabs').innerHTML=VIEWS.map(function(v){return '<button data-view="'+v[0]+'"'+(state.view===v[0]||(v[0]==='questions'&&state.view==='question')?' aria-current="page"':'')+'>'+v[1]+'</button>';}).join('');
+  document.getElementById('dayLbl').textContent='day '+state.day+(state.day<=R.baselineDays?' (baseline)':'');
+  document.getElementById('view').innerHTML=V[state.view]();
+}
+function toast(t){var e=document.createElement('div');e.className='toast';e.setAttribute('role','status');e.textContent=t;document.body.appendChild(e);setTimeout(function(){e.remove();},1800);}
+document.addEventListener('click',function(ev){
+  var t=ev.target.closest('[data-view],[data-q],[data-dec],[data-filter],[data-engine],#copy,#reset');if(!t)return;ev.preventDefault();var d=t.dataset;
+  if(d.view)state.view=d.view;else if(d.q){state.q=d.q;state.view='question';}
+  else if(d.dec){state.dec[d.key]=d.dec;}else if(d.filter)state.filter=d.filter;else if(d.engine)state.engine=d.engine;
+  else if(t.id==='reset')state.dec={};
+  else if(t.id==='copy'){var g=digest(),txt='*GEO report, day '+g.day+'*\n'+[['Where we are',g.head],['Biggest moves this week',g.moves],['Actions to approve',g.acts]].map(function(s){return '\n*'+s[0]+'*\n'+s[1].map(function(x){return '• '+x;}).join('\n');}).join('\n');
+    (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(function(){toast('Copied');},function(){toast('Copy is blocked in this browser');});return;}
+  render();if(d.view||d.q)window.scrollTo(0,0);
+});
+document.getElementById('day').addEventListener('input',function(e){state.day=+e.target.value;render();});
+document.addEventListener('mousemove',function(e){
+  var c=document.getElementById('chart');if(!c)return;var tip=document.getElementById('tip'),x=document.getElementById('cross');
+  if(!c.contains(e.target)){tip.style.display=x.style.display='none';return;}
+  var b=c.getBoundingClientRect(),vx=(e.clientX-b.left)/b.width*C.W,day=Math.round(R.baselineDays+(vx-C.l)/(C.W-C.l-C.r)*(R.lastDay-R.baselineDays));
+  day=Math.max(R.baselineDays,Math.min(state.day,day));var p=G.series(state.S.log,day).pop();
+  x.setAttribute('x1',cx(day));x.setAttribute('x2',cx(day));x.style.display='';
+  tip.innerHTML='<b>Day '+day+'</b><br>Worked on '+p0(p.worked)+'<br>Control '+p0(p.control);tip.style.display='block';
+  tip.style.left=Math.min(b.width-130,cx(day)/C.W*b.width+10)+'px';tip.style.top='16px';
+});
+render();
+})();
+</script>
+</body>
+</html>
