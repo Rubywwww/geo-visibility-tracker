@@ -34,7 +34,7 @@ var ENGINES = [
 var SOURCES = {
   sales:   {name: 'Sales calls',      how: 'Questions buyers ask before they choose a tool'},
   support: {name: 'Support tickets',  how: 'Questions customers ask in their own words'},
-  search:  {name: 'Search data',      how: 'Longer queries that already bring people to the site'},
+  search:  {name: 'Search data',      how: 'Longer searches that already bring people to the site'},
   forums:  {name: 'Forums',           how: 'Questions people ask each other when no vendor is in the room'},
   other:   {name: 'Other',            how: 'Anything else, such as interviews or events'}
 };
@@ -75,7 +75,7 @@ var KINDS = {
   name:    {name: 'Name the product',     lag: 8,  brief: 'Name Quillstock in the paragraph that answers the question, with one specific fact.'},
   refresh: {name: 'Refresh the page',     lag: 9,  brief: 'Compare with the pages now cited, then update the answer, the figures and the date.'},
   write:   {name: 'Write a page',         lag: 13, brief: 'Answer the question in the first two sentences, then add an original example and a table.'},
-  offsite: {name: 'Go off-site',          lag: 16, brief: 'Pitch the lists the engines already cite, or publish a short video walkthrough.'}
+  offsite: {name: 'Get listed elsewhere',         lag: 16, brief: 'Ask to join the "best tools" lists that AI answers already cite, or publish a short video walkthrough.'}
 };
 
 /* ---------- simulation ---------- */

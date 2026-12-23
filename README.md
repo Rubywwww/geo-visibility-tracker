@@ -1,6 +1,6 @@
 # GEO Visibility Tracker
 
-A prototype for checking whether AI search recommends a product, and for deciding each week what to fix.
+See whether AI search recommends your product, decide what to fix each week, and check whether the fixes worked.
 
 **[Try the interactive demo](https://rubywwww.github.io/geo-visibility-tracker/)** (fictional data)
 
@@ -8,115 +8,148 @@ A prototype for checking whether AI search recommends a product, and for decidin
 
 ## The problem
 
-Buyers now ask ChatGPT, Google AI Mode and Perplexity which tool to use. Generative engine optimization (GEO) is the work of getting named in those answers.
+People now ask ChatGPT, Google AI Mode or Perplexity "which tool should I use?" and pick from the names in the answer. If your product is not named, those buyers may never hear of it.
 
-It is hard to measure. The same question gives different answers from one day to the next, so a single check proves little. AI engines also change by themselves, and a rise in mentions can have nothing to do with the content you published.
+Generative engine optimization (GEO) means improving your content so that AI answers name your product. Two things make it hard to know whether GEO is working:
 
-## What I built
+- **Answers vary.** Ask the same question twice and you can get different names. One check proves little.
+- **AI tools change by themselves.** Your product can be named more often even if you did nothing.
 
-A weekly loop with a control group. Some questions are tracked and never worked on, so the tracker can separate the effect of the content from changes in the engines.
+This tracker asks the same questions again and again, and uses two groups of questions to tell your work apart from luck.
+
+## The two groups
+
+Every question goes into one of two groups before you start.
+
+| | Worked-on group | Control group |
+|---|---|---|
+| **What you do** | Improve or write pages to answer these questions | Nothing. You only watch them |
+| **Example** | "How can a bakery cut daily food waste?" | "How do I price day-old bread?" |
+| **What it shows** | What happened with your work | What would have happened anyway |
+| **In the demo** | 18 questions | 6 questions |
+
+It works like a medical trial. One group gets the treatment, the other does not, and you compare them.
+
+**An example from the demo.** After 60 days:
+
+- Worked-on questions name the product about 22 points more often than at the start.
+- Control questions name it about 4 points more often, although nobody touched them.
+- So about 4 points would probably have happened anyway. The other 18 are the **lift**, the part you can credit to your work.
+
+Without the control group, you would have claimed all 22.
+
+## How it works
 
 ```mermaid
 flowchart LR
-  A[Question bank] --> B[Ask the AI engines]
-  B --> C[Answer log]
-  C --> D[Scorecard against control group]
-  D --> E[Weekly report, up to 3 actions]
-  E --> F{A person approves}
-  F -->|Yes| G[Publish and log the date]
+  A[1. List the questions buyers ask] --> B[2. Ask the AI tools]
+  B --> C[3. Record who gets named]
+  C --> D[4. Compare the two groups]
+  D --> E[5. Suggest up to 3 fixes a week]
+  E --> F[6. A person approves]
+  F --> G[7. Publish the fixes]
   G --> B
 ```
 
-## Where the questions come from
+ChatGPT and Google AI Mode are asked every day, and Perplexity every week. Nothing is published until a person says yes.
 
-A tracked question should be one that a real buyer asks. Each question in the bank records its source:
+## Try the demo in three minutes
+
+The demo follows Quillstock, a made-up stock tool for bakeries and cafés.
+
+1. Open **Dashboard** and drag the slider to day 14. Both groups start at about the same level, because no work has been done yet.
+2. Drag the slider to day 60. The worked-on line pulls away from the control line. That gap is the lift.
+3. Open **Actions** and decline a few earlier fixes. Go back to the Dashboard and see the lift shrink.
+4. Open **Questions** and add one of your own.
+
+## Words used in the demo
+
+| Word | Meaning |
+|---|---|
+| Mention rate | How many answers out of 100 name the product |
+| Lift | The rise in the worked-on group minus the rise in the control group |
+| Points | The difference between two percentages. From 20% to 30% is 10 points |
+| Cited | The AI answer links to your page as a source. It can do this without naming you |
+| Share of voice | Of all the times any brand is named, how often it is yours |
+
+## The details
+
+<details>
+<summary><b>Where do the questions come from?</b></summary>
+
+A good question is one a real buyer asks. Each question in the demo shows its source:
 
 | Source | What to look for |
 |---|---|
 | Sales calls | Questions buyers ask before they choose a tool |
 | Support tickets | Questions customers ask in their own words |
-| Search data | Longer queries that already bring people to the site |
+| Search data | Longer searches that already bring people to your site |
 | Forums | Questions people ask each other when no vendor is in the room |
 
-Questions do not mention the product by name, because an AI engine will nearly always name a product it was asked about. Each topic keeps at least one question in the control group.
+Leave your product's name out of the questions. If you name it, the AI will nearly always name it back.
 
-You can add and delete questions in the demo. In a real pilot, lock the list before the baseline ends. Deleting weak questions later would make the result look better than it is.
+Put questions from the same topics in both groups, so the comparison is fair. Fix the list before day 14. Deleting weak questions later would make the result look better than it is.
 
-The questions and sources in this demo are made up.
+</details>
 
-## How the scoring works
+<details>
+<summary><b>Why does it run for 60 days?</b></summary>
 
-| Measure | Rule |
+An end date set in advance stops you from quitting on the first good week, or from carrying on without an answer.
+
+| Days | What happens |
 |---|---|
-| Mention rate | Share of answers that name the product, over a rolling 28 days |
-| Baseline | The first 14 days, with nothing published |
-| Lift | Change in the worked-on questions minus change in the control questions |
+| 1 to 14 | Only measure, to learn the starting point |
+| From 14 | Publish up to three fixes a week. AI tools need time to notice them |
+| 33 to 60 | The last 28 days are averaged to give the final result |
 
-### Why the pilot runs for 60 days
+A result on day 30 would mostly cover the time before the fixes took effect. Sixty days is a judgement, not an industry standard. Fixes made late in the pilot may not show their full effect by then.
 
-The pilot needs an end date that is set before it starts. Otherwise it is easy to stop on the first good week, or to keep going without an answer. Day 60 gives each stage enough time:
+</details>
 
-| Days | What happens | Why it needs the time |
-|---|---|---|
-| 1 to 14 | Measure only | Sets the starting point before anything changes |
-| 14 onwards | Publish up to three actions a week | AI engines take time to pick up new content |
-| 33 to 60 | Final 28-day average | Starts 19 days after the first actions, so early changes have time to show |
+<details>
+<summary><b>What happens on day 60?</b></summary>
 
-A decision on day 30 would mostly measure the time before the changes took effect. Sixty days is a judgement, not an industry standard. Actions approved late in the pilot may not show their full effect by then.
-
-### The decision on day 60
-
-| Lift over the control group | Decision |
+| Lift | Decision |
 |---|---|
-| 10 points or more | Widen it to more questions, products or countries |
-| From 5 up to 10 | Run 30 more days, then check again |
-| Under 5 | Stop, or rethink the approach |
+| 10 points or more | It worked. Do it for more questions, products or countries |
+| From 5 up to 10 | Unclear. Run 30 more days, then check again |
+| Under 5 | Too small to trust. Stop, or rethink the approach |
 
-The thresholds are also a judgement. Set them before the pilot starts, so the results cannot influence them.
+These limits are also a judgement. Set them before you start, so the results cannot influence them.
 
-### What triggers an action
+</details>
 
-Each worked-on question is checked against these rules in order. The first match becomes the proposed action.
+<details>
+<summary><b>How does it choose what to fix?</b></summary>
 
-| Signal | Action |
+Every week it checks each worked-on question from top to bottom. The first match becomes the suggested fix.
+
+| What it sees in the last 28 days | Suggested fix |
 |---|---|
-| Described wrongly 3 or more times | Correct the facts |
-| Mention rate drops 25 points in 14 days | Refresh the page |
-| Named in 80% or more of answers | Leave it alone |
-| Our page is cited, but the product is not named | Name the product |
-| Named under 15%, with no page on the topic | Write a page |
-| Named under 15%, with a page | Go off-site |
+| Answers got a fact about the product wrong 3 or more times | Correct the facts |
+| The mention rate fell by 25 points or more in 14 days | Refresh the page |
+| The product is named in 80% or more of answers | None. It is already winning |
+| Your page is cited without your name in 15% or more of answers | Name the product on the page |
+| The product is named in under 15% of answers, and you have no page | Write a page |
+| The product is named in under 15% of answers, and you have a page | Get listed on other sites that AI tools cite |
 
-## What's in the demo
+If more than three questions need a fix, the most urgent three come first.
 
-- **Dashboard:** mention rate against the control group, share of voice, and results by topic and engine.
-- **Actions:** the week's proposals with the reason and a short brief. Approve or decline them and the later results change.
-- **Questions:** the question bank with the source of each question. Add or delete questions and every result updates. Changes stay in your browser.
-- **Answer log:** who gets named in each answer, and which pages are cited.
-- **Competitors and weekly report:** how each rival gets cited, and a report ready to paste into Slack.
-
-Move the slider from day 14 to day 60 to run the pilot.
+</details>
 
 ## What is real and what is simulated
 
-The scoring, action rules and approval step are working code in `engine.js`. The AI answers are simulated, and so is the effect of each action. The demo shows how the decisions are made. It is not evidence that GEO work raises mentions.
+The scoring, the rules and the approval step are working code. The AI answers and the effect of each fix are simulated, so the demo shows how decisions are made. It is not proof that GEO works.
 
-A live version would need an answer collector, such as [OpenSEO](https://github.com/every-app/open-seo) or a search data API, in place of the `collect` function. That connection is not built.
+A live version would need a tool that collects real AI answers, such as [OpenSEO](https://github.com/every-app/open-seo). That connection is not built.
 
-## Run it
+## Run it yourself
 
-Open `index.html` in a browser. There is nothing to install.
+Download the files and open `index.html` in a browser. There is nothing to install. `engine.js` holds the data, the simulation and the rules, and must stay in the same folder.
 
-To run the tests with Node 20 or later:
-
-```
-node --test
-```
-
-## Tools
-
-Plain HTML, CSS and JavaScript, with tests in Node. Built with Claude Code.
+To run the tests with Node 20 or later, use `node --test`.
 
 ## About this repo
 
-This is a portfolio demo. Quillstock, its competitors and all the data are fictional.
+This is a portfolio demo, built with Claude Code in plain HTML, CSS and JavaScript. Quillstock, its competitors, the questions and all the data are fictional.

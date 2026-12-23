@@ -126,7 +126,7 @@ details summary{cursor:pointer;color:var(--quiet);font-size:13px;margin-top:10px
     <span><b id="dayLbl"></b></span>
   </div>
   <main id="view"></main>
-  <footer>Built as a portfolio demo. The scoring and action rules run live in your browser. No AI engine is contacted, and the results are not evidence that the method works.</footer>
+  <footer>Built as a portfolio demo. The scoring and action rules run live in your browser. No AI tool is contacted, and the results are not evidence that the method works.</footer>
 </div>
 <script src="engine.js"></script>
 <script>
@@ -151,18 +151,24 @@ function windowNote(){return state.day<R.windowDays?'the first '+state.day+' day
 
 /* ---------- views ---------- */
 function vHow(){
+  var nc=G.QUESTIONS.filter(function(q){return q.control;}).length,nw=G.QUESTIONS.length-nc;
+  function eg(ctl){var q=G.QUESTIONS.filter(function(q){return !!q.control===ctl&&q.topic==='Waste';})[0]||G.QUESTIONS.filter(function(q){return !!q.control===ctl;})[0];return esc(q.text);}
   return '<div class="grid">'+
-  '<section class="panel c12"><h2>The loop</h2>'+flow()+'</section>'+
+  '<section class="panel c12"><h2>New here? Start with this</h2><p style="margin:0;max-width:75ch">People ask ChatGPT and other AI tools which product to use. This tracker asks them the same questions again and again, and counts how often Quillstock is named. Each week it suggests what to fix. After 60 days it shows whether the fixes worked.</p></section>'+
+  '<section class="panel c6"><h2><span class="pill g-work">Worked on</span> '+nw+' questions</h2><p style="margin:0 0 8px"><b>We improve or write pages for these.</b> They show what happened with our work.</p><p class="small muted" style="margin:0">Example: '+eg(false)+'</p></section>'+
+  '<section class="panel c6"><h2><span class="pill g-ctl">Control</span> '+nc+' questions</h2><p style="margin:0 0 8px"><b>We only watch these and change nothing.</b> They show what would have happened anyway.</p><p class="small muted" style="margin:0">Example: '+eg(true)+'</p></section>'+
+  '<section class="panel c12"><h2>Why two groups?</h2><p style="margin:0;max-width:75ch">AI tools change by themselves, so mentions can rise even if we do nothing. Say the worked-on questions rise 22 points and the control questions rise 4. About 4 points would probably have happened anyway. The other 18 are the <b>lift</b>, the part we can credit to our work.</p></section>'+
+  '<section class="panel c12"><h2>What happens each week</h2>'+flow()+'</section>'+
   '<section class="panel c6"><h2>How a result is judged</h2><dl class="dl">'+
-   '<dt>Mention rate</dt><dd>The share of AI answers that name the product. Rank is not a headline number, because AI answers change order almost every time.</dd>'+
-   '<dt>28-day window</dt><dd>Every rate is a rolling average. One day of answers is mostly noise.</dd>'+
-   '<dt>Baseline</dt><dd>The first '+R.baselineDays+' days only collect. Nothing is published.</dd>'+
-   '<dt>Control group</dt><dd>'+G.QUESTIONS.filter(function(q){return q.control;}).length+' of the '+G.QUESTIONS.length+' questions are never worked on. If they rise too, the engines changed and our content did not cause it.</dd>'+
+   '<dt>Mention rate</dt><dd>How many answers out of 100 name the product.</dd>'+
+   '<dt>28-day average</dt><dd>AI answers vary from day to day, so every rate covers the last 28 days.</dd>'+
+   '<dt>Starting point</dt><dd>For the first '+R.baselineDays+' days we only measure. Nothing is published.</dd>'+
+   '<dt>Lift</dt><dd>The rise in the worked-on group minus the rise in the control group.</dd>'+
    '<dt>Why 60 days</dt><dd>'+R.baselineDays+' days to measure the starting point, then time for changes to be published and picked up. The final 28-day average covers days '+(R.lastDay-R.windowDays+1)+' to '+R.lastDay+', so early changes have time to show. The end date is a judgement, fixed before the pilot starts.</dd>'+
-   '<dt>Decision</dt><dd>On day '+R.lastDay+', compare the lift over the control group. At '+R.widen+' points or more, widen the work to more questions. Under '+R.stop+', stop or rethink. In between, run 30 more days.</dd>'+
+   '<dt>Decision</dt><dd>On day '+R.lastDay+', look at the lift. At '+R.widen+' points or more, do it for more questions. Under '+R.stop+', stop or rethink. In between, run 30 more days.</dd>'+
   '</dl></section>'+
-  '<section class="panel c6"><h2>What triggers an action</h2><table><thead><tr><th>Signal in the window</th><th>Action</th></tr></thead><tbody>'+
-   [['Described wrongly '+R.wrongFacts+' or more times','facts'],['Mention rate drops '+R.drop+' points in 14 days','refresh'],['Our page is cited, but we are not named','name'],['Named under '+R.low+'%, no page on the topic','write'],['Named under '+R.low+'%, page exists','offsite']]
+  '<section class="panel c6"><h2>How it chooses what to fix</h2><table><thead><tr><th>What it sees in 28 days</th><th>Action</th></tr></thead><tbody>'+
+   [['Described wrongly '+R.wrongFacts+' or more times','facts'],['Mention rate drops '+R.drop+' points in 14 days','refresh'],['Our page is linked, but we are not named','name'],['Named under '+R.low+'%, no page on the topic','write'],['Named under '+R.low+'%, page exists','offsite']]
    .map(function(x){return '<tr><td class="small">'+x[0]+'</td><td>'+G.KINDS[x[1]].name+'</td></tr>';}).join('')+
    '<tr><td class="small">Named in '+R.leaveAlone+'% or more</td><td class="muted">Leave it alone</td></tr></tbody></table>'+
    '<p class="note" style="margin-top:14px">Try the slider above. Then decline some actions in the Actions tab and move to day 60: the lift shrinks, because those pages were never changed.</p></section>'+
@@ -170,9 +176,9 @@ function vHow(){
 }
 function flow(){
   function box(x,y,t,q,col){return '<rect class="box" x="'+x+'" y="'+y+'" width="236" height="84" rx="10" style="stroke:'+(col||'var(--line)')+'"/><text x="'+(x+14)+'" y="'+(y+25)+'" font-weight="600">'+t+'</text>'+q.map(function(l,i){return '<text class="q" x="'+(x+14)+'" y="'+(y+46+i*17)+'">'+l+'</text>';}).join('');}
-  return '<svg class="flow" viewBox="0 0 1100 260" role="img" aria-label="A question bank is asked on three AI engines, answers are logged and scored, a weekly report proposes up to three actions, a person approves them, and published changes return to daily tracking"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--quiet);stroke:none"/></marker></defs>'+
-  box(10,20,'1. Question bank',['Real buyer questions,','some kept as a control group'])+box(291,20,'2. Ask the AI engines',['ChatGPT and AI Mode daily,','Perplexity weekly'],'var(--acc)')+box(572,20,'3. Answer log',['Who is named, which pages','are cited, what is wrong'])+box(853,20,'4. Scorecard',['28-day rates, compared','with the control group'])+
-  box(853,156,'5. Weekly report',['What moved, and up to','three proposed actions'])+box(572,156,'6. A person approves',['Nothing is published','without a yes'],'var(--acc)')+box(291,156,'7. Publish',['Date and change logged, so','results trace back to it'])+
+  return '<svg class="flow" viewBox="0 0 1100 260" role="img" aria-label="A question bank is asked on three AI tools, answers are recorded and compared between two groups, a weekly report suggests up to three fixes, a person approves them, and tracking continues"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--quiet);stroke:none"/></marker></defs>'+
+  box(10,20,'1. List questions',['What buyers ask, split','into the two groups'])+box(291,20,'2. Ask the AI tools',['ChatGPT and AI Mode daily,','Perplexity weekly'],'var(--acc)')+box(572,20,'3. Record the answers',['Who is named, which pages','are linked, what is wrong'])+box(853,20,'4. Compare the groups',['Did worked-on questions rise','more than control questions?'])+
+  box(853,156,'5. Weekly report',['What moved, and up to','three suggested fixes'])+box(572,156,'6. A person approves',['Nothing is published','without a yes'],'var(--acc)')+box(291,156,'7. Publish the fix',['Then keep asking, to see','whether it helped'])+
   ['M246 62H289','M527 62H570','M808 62H851','M971 104V154','M853 198H810','M572 198H529','M409 156V106'].map(function(d){return '<path d="'+d+'" marker-end="url(#ar)"/>';}).join('')+'</svg>';
 }
 
@@ -180,19 +186,19 @@ function vDashboard(){
   var rows=win(),L=G.lift(state.S.log,state.day),V=G.verdict(state.S.log,state.day),wait=waiting().length;
   var sov=G.shareOfVoice(rows),max=sov[0].pct||1;
   return '<div class="kpis">'+
-   kpi(p0(G.mentionRate(rows)),'Mention rate, all questions')+kpi('<span class="'+cls(L.gap)+'">'+pts(L.gap)+'</span>','Points of lift over the control group')+
-   kpi(p0(G.citationRate(rows)),'Answers that cite our pages')+kpi(wait,wait===1?'Action waiting for approval':'Actions waiting for approval')+'</div>'+
+   kpi(p0(G.mentionRate(rows)),'Mention rate, all questions')+kpi('<span class="'+cls(L.gap)+'">'+pts(L.gap)+'</span>','Points of lift: rise beyond the control group')+
+   kpi(p0(G.citationRate(rows)),'Answers that link to our pages')+kpi(wait,wait===1?'Action waiting for approval':'Actions waiting for approval')+'</div>'+
   '<div class="grid"><section class="panel c8"><h2 style="margin-bottom:4px">Mention rate, 28-day rolling average</h2>'+
-   '<div class="legend"><span><i class="ln" style="background:var(--c1)"></i>Questions we work on</span><span><i class="ln" style="background:var(--c2)"></i>Control questions</span></div>'+chart()+tableView()+'</section>'+
-  '<section class="panel c4"><h2>'+(state.day<R.lastDay?'If we decided today':'Day 60 decision')+'</h2><p class="verdict">'+V.label+'</p><dl class="dl"><dt>Worked on</dt><dd class="num">'+pts(L.worked)+' points since baseline</dd><dt>Control</dt><dd class="num">'+pts(L.control)+' points since baseline</dd><dt>Lift</dt><dd class="num"><b>'+pts(L.gap)+' points</b></dd></dl>'+
-   '<p class="note" style="margin:14px 0 0">'+(state.day<R.lastDay?'The call is made on day '+R.lastDay+'. Reading it early rewards noise.':'Widen at '+R.widen+' or more, stop under '+R.stop+'.')+'</p></section>'+
+   '<div class="legend"><span><i class="ln" style="background:var(--c1)"></i>Worked on: we improve these</span><span><i class="ln" style="background:var(--c2)"></i>Control: we only watch these</span></div>'+chart()+tableView()+'</section>'+
+  '<section class="panel c4"><h2>'+(state.day<R.lastDay?'If we decided today':'Day 60 decision')+'</h2><p class="verdict">'+V.label+'</p><dl class="dl"><dt>Worked on</dt><dd class="num">'+pts(L.worked)+' points since the start</dd><dt>Control</dt><dd class="num">'+pts(L.control)+' points since the start</dd><dt>Lift</dt><dd class="num"><b>'+pts(L.gap)+' points</b></dd></dl>'+
+   '<p class="note" style="margin:14px 0 0">'+(state.day<R.lastDay?'The call is made on day '+R.lastDay+'. Before then, a rise can be luck.':'Widen at '+R.widen+' or more, stop under '+R.stop+'.')+'</p></section>'+
   '<section class="panel c5"><h2>Share of voice</h2><p class="xs muted" style="margin:-6px 0 8px">Share of all brand mentions in '+windowNote()+'</p>'+sov.map(function(s){return '<div class="row" style="grid-template-columns:96px minmax(0,1fr) 44px"><span class="small">'+(s.id==='us'?'<b>'+s.name+'</b>':s.name)+'</span><div class="hbar '+(s.id==='us'?'us':'')+'" style="width:'+(s.pct/max*100).toFixed(1)+'%" title="'+s.name+': '+s.n+' mentions, '+p0(s.pct)+'"></div><span class="num small" style="text-align:right">'+p0(s.pct)+'</span></div>';}).join('')+'</section>'+
-  '<section class="panel c7"><h2>Mention rate by topic and engine</h2>'+topicTable(rows)+'</section></div>';
+  '<section class="panel c7"><h2>Mention rate by topic and AI tool</h2>'+topicTable(rows)+'</section></div>';
 }
 function kpi(n,l){return '<div class="kpi"><div class="n">'+n+'</div><div class="l">'+l+'</div></div>';}
 function topicTable(rows){
   var topics=G.QUESTIONS.map(function(q){return q.topic;}).filter(function(t,i,a){return a.indexOf(t)===i;});
-  return '<div style="overflow-x:auto"><table><thead><tr><th>Topic</th>'+G.ENGINES.map(function(e){return '<th>'+e.name+'</th>';}).join('')+'<th>Since baseline</th></tr></thead><tbody>'+topics.map(function(t){
+  return '<div style="overflow-x:auto"><table><thead><tr><th>Topic</th>'+G.ENGINES.map(function(e){return '<th>'+e.name+'</th>';}).join('')+'<th>Since the start</th></tr></thead><tbody>'+topics.map(function(t){
     var tr=rows.filter(function(a){return a.q.topic===t;}),b=G.between(state.S.log,1,R.baselineDays).filter(function(a){return a.q.topic===t;}),d=G.mentionRate(tr)-G.mentionRate(b);
     return '<tr><td>'+t+'</td>'+G.ENGINES.map(function(e){return '<td class="num">'+p0(G.mentionRate(tr.filter(function(a){return a.engine===e;})))+'</td>';}).join('')+'<td class="num '+cls(d)+'">'+pts(d)+'</td></tr>';}).join('')+'</tbody></table></div>';
 }
@@ -232,7 +238,7 @@ function addForm(){
   return '<form class="panel form" id="addForm" novalidate><h2>Add a question</h2><label>Question, in the words a buyer would use<input type="text" name="text" maxlength="140" autocomplete="off"></label><div class="fields">'+
    '<label>Topic<select name="topic">'+options(G.TOPICS.map(function(t){return [t,t];}))+'</select></label>'+
    '<label>Where it came from<select name="source">'+options(Object.keys(G.SOURCES).map(function(k){return [k,G.SOURCES[k].name];}))+'</select></label>'+
-   '<label>Group<select name="group">'+options([['work','Worked on'],['ctl','Control']])+'</select></label>'+
+   '<label>Group<select name="group">'+options([['work','Worked on: we will improve it'],['ctl','Control: we will only watch it']])+'</select></label>'+
    '<label>Do we have a page on it?<select name="page">'+options([['no','No'],['yes','Yes']])+'</select></label></div>'+
    '<p class="err" id="addErr" role="alert"></p><button class="btn" type="submit">Add question</button> <button class="btn sec" type="button" data-bank="cancel">Cancel</button></form>';
 }
@@ -242,8 +248,8 @@ function vQuestions(){
   return '<div class="toolbar"><div class="seg" role="group" aria-label="Group">'+opts.map(function(o){return '<button data-filter="'+o[0]+'" aria-pressed="'+(state.filter===o[0])+'">'+o[1]+'</button>';}).join('')+'</div><div class="act-row" style="margin:0">'+
    (state.undo?'<button class="btn sec" data-bank="undo">Undo delete</button>':'')+(edited()?'<button class="btn sec" data-bank="reset">Reset questions</button>':'')+(state.adding?'':'<button class="btn" data-bank="add">Add question</button>')+'</div></div>'+
   (state.adding?addForm():'')+
-  '<p class="note" style="margin:0 0 14px">Changes are saved in this browser only. The demo simulates an added question from day 1. In a real pilot, lock the list before day '+R.baselineDays+': deleting weak questions later would make the result look better than it is.</p>'+
-  '<div class="tw"><table><thead><tr><th>Question</th><th>Topic</th><th>Group</th><th>Mention rate</th><th>Since baseline</th><th>Reading</th><th></th></tr></thead><tbody>'+qs.map(function(q){
+  '<p class="small" style="margin:0 0 14px"><span class="pill g-work">Worked on</span> We improve or write pages for these. &nbsp; <span class="pill g-ctl">Control</span> We only watch these, to see what would have happened anyway.</p><p class="note" style="margin:0 0 14px">Changes are saved in this browser only. The demo simulates an added question from day 1. In a real pilot, lock the list before day '+R.baselineDays+': deleting weak questions later would make the result look better than it is.</p>'+
+  '<div class="tw"><table><thead><tr><th>Question</th><th>Topic</th><th>Group</th><th>Mention rate</th><th>Since the start</th><th>What is happening</th><th></th></tr></thead><tbody>'+qs.map(function(q){
     var r=G.mentionRate(rows.filter(function(a){return a.q.id===q.id;})),d=r-qRate(q,1,R.baselineDays);
     return '<tr><td>'+qLink(q)+'<br><span class="xs muted">'+(q.added?'Added by you, from ':'From ')+G.SOURCES[q.source].name.toLowerCase()+'</span></td><td class="small">'+q.topic+'</td><td>'+group(q)+'</td><td class="num">'+p0(r)+'</td><td class="num '+cls(d)+'">'+pts(d)+'</td><td class="small">'+reading(q)+'</td><td><button class="btn sec xs" data-del="'+q.id+'" aria-label="Delete: '+esc(q.text)+'">Delete</button></td></tr>';}).join('')+'</tbody></table></div>';
 }
@@ -277,7 +283,7 @@ document.addEventListener('submit',function(e){
   state.adding=false;state.undo=null;state.filter='all';save();render();toast('Question added');
 });
 function reading(q){
-  if(q.control)return '<span class="muted">Never worked on</span>';
+  if(q.control)return '<span class="muted">Only watched</span>';
   var a=state.S.done[q.id];if(a)return G.KINDS[a.kind].name+', day '+a.day;
   return esc(G.diagnose(q,state.S.log,state.day).why);
 }
@@ -310,7 +316,7 @@ function digest(){
   var w=lastWeek(),day=w.day,log=state.S.log.filter(function(a){return a.day<=day;}),L=G.lift(log,day),rows=G.rolling(log,day);
   var prev=log.filter(function(a){return a.day<=day-7;});
   var moves=G.QUESTIONS.map(function(q){function f(a){return a.q.id===q.id;}return {q:q,now:G.mentionRate(rows.filter(f)),d:G.mentionRate(rows.filter(f))-G.mentionRate(G.rolling(prev,day-7).filter(f))};}).sort(function(a,b){return Math.abs(b.d)-Math.abs(a.d);}).slice(0,3);
-  return {day:day,head:['Mention rate: '+p0(G.mentionRate(rows)),'Lift over the control group: '+pts(L.gap)+' points',day<R.lastDay?'Too early to call. Decision on day '+R.lastDay+'.':G.verdict(log,day).label],
+  return {day:day,head:['Mention rate: '+p0(G.mentionRate(rows)),'Lift: '+pts(L.gap)+' points more than the control group',day<R.lastDay?'Too early to call. Decision on day '+R.lastDay+'.':G.verdict(log,day).label],
    moves:moves.map(function(m){return m.q.text+' '+p0(m.now)+' ('+pts(m.d)+')';}),
    acts:w.items.length?w.items.map(function(i){return G.KINDS[i.kind].name+': '+i.q.text+' '+i.why+' ['+i.status+']';}):['Nothing to approve this week.']};
 }
@@ -324,7 +330,7 @@ var V={how:vHow,dashboard:vDashboard,actions:vActions,questions:vQuestions,quest
 function render(){
   state.S=G.run(state.day,state.dec);
   document.getElementById('tabs').innerHTML=VIEWS.map(function(v){return '<button data-view="'+v[0]+'"'+(state.view===v[0]||(v[0]==='questions'&&state.view==='question')?' aria-current="page"':'')+'>'+v[1]+'</button>';}).join('');
-  document.getElementById('dayLbl').textContent='day '+state.day+(state.day<=R.baselineDays?' (baseline)':'');
+  document.getElementById('dayLbl').textContent='day '+state.day+(state.day<=R.baselineDays?' (still measuring)':'');
   document.getElementById('view').innerHTML=V[state.view]();
 }
 function toast(t){var e=document.createElement('div');e.className='toast';e.setAttribute('role','status');e.textContent=t;document.body.appendChild(e);setTimeout(function(){e.remove();},1800);}
