@@ -38,6 +38,29 @@ It works like a medical trial. One group gets the treatment, the other does not,
 
 Without the control group, you would have claimed all 22.
 
+## Where the questions come from
+
+The questions decide what you measure, so they should not be guesses. There are four steps:
+
+1. **List your names.** Write down the brand, the product lines, any feature only you have, and the founder. These are the names AI needs to know.
+2. **Find real questions.** Google Search Console shows which searches already bring people to you. Prompt research, for example in OpenSEO, shows what people ask AI tools. Sales calls and support tickets fill the gaps.
+3. **Keep the ones worth winning.** Judge each question by its business value, by what the person wants, and by how hard it is to win.
+4. **Find the gaps.** When people ask, does AI name you? When it names you, is it right?
+
+What the person wants also decides what you make:
+
+| The person... | Example | What to make |
+|---|---|---|
+| Needs a tool | "How do I set reorder levels for a bakery?" | Something people can use, such as a calculator. An AI answer replaces it less easily |
+| Is choosing a product | "What is the best stock control software for a small bakery?" | A page that goes deep on one narrow case. AI already gives the general answer |
+| Wants an answer | "How can a bakery cut daily food waste?" | A clear answer in the first two sentences, plus an original example |
+
+Leave your product's name out of these questions. If you name it, the AI will nearly always name it back. Questions that contain your names are scored separately, to check whether AI gets the facts right.
+
+Put questions from the same topics in both groups, so the comparison is fair. Fix the list before day 14. Deleting weak questions later would make the result look better than it is.
+
+These steps are adapted from a GEO course.
+
 ## How it works
 
 ```mermaid
@@ -73,24 +96,6 @@ The demo follows Quillstock, a made-up stock tool for bakeries and cafés.
 | Share of voice | Of all the times any brand is named, how often it is yours |
 
 ## The details
-
-<details>
-<summary><b>Where do the questions come from?</b></summary>
-
-A good question is one a real buyer asks. Each question in the demo shows its source:
-
-| Source | What to look for |
-|---|---|
-| Sales calls | Questions buyers ask before they choose a tool |
-| Support tickets | Questions customers ask in their own words |
-| Search data | Longer searches that already bring people to your site |
-| Forums | Questions people ask each other when no vendor is in the room |
-
-Leave your product's name out of the questions. If you name it, the AI will nearly always name it back.
-
-Put questions from the same topics in both groups, so the comparison is fair. Fix the list before day 14. Deleting weak questions later would make the result look better than it is.
-
-</details>
 
 <details>
 <summary><b>Why does it run for 60 days?</b></summary>
@@ -134,7 +139,7 @@ Every week it checks each worked-on question from top to bottom. The first match
 | The product is named in under 15% of answers, and you have no page | Write a page |
 | The product is named in under 15% of answers, and you have a page | Get listed on other sites that AI tools cite |
 
-If more than three questions need a fix, the most urgent three come first.
+If more than three questions need a fix, the most urgent three come first: wrong facts, then pages you already have, then new pages, then other sites.
 
 </details>
 

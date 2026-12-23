@@ -55,9 +55,9 @@ test('a falling mention rate triggers a refresh', () => {
   assert.strictEqual(G.diagnose(q(1), rows, 28).kind, 'refresh');
 });
 
-const form = extra => Object.assign({text: 'How do I count sugar bags quickly?', topic: 'Waste', source: 'sales'}, extra);
+const form = extra => Object.assign({text: 'How do I count sugar bags quickly?', topic: 'Waste', source: 'sales', intent: 'tool', value: 'high'}, extra);
 test('every starter question has a source, and every topic has a control question', () => {
-  G.QUESTIONS.forEach(x => assert.ok(G.SOURCES[x.source], x.id));
+  G.QUESTIONS.forEach(x => assert.ok(G.SOURCES[x.source] && G.INTENTS[x.intent] && G.VALUES[x.value], x.id));
   G.TOPICS.forEach(t => assert.ok(G.QUESTIONS.some(x => x.topic === t && x.control), t));
 });
 test('an added question is tracked, and reset removes it', () => {
@@ -78,4 +78,20 @@ test('the last question in a group cannot be deleted', () => {
   ids.forEach(id => assert.ok(G.removeQuestion(id).question));
   assert.match(G.removeQuestion(last).error, /at least one control/);
   G.resetQuestions();
+});
+test('name questions never enter the answer log', () => {
+  const ids = new Set(G.run(60).log.map(a => a.q.id));
+  G.NAMES.forEach(n => assert.ok(!ids.has(n.id)));
+  assert.strictEqual(G.checkNames(60)[0].asked, 12);
+});
+test('fixing existing pages comes before new pages, and new pages before other sites', () => {
+  const order = ['facts', 'refresh', 'name', 'write', 'offsite'];
+  G.run(60).weeks.forEach(w => {
+    const at = w.items.map(i => order.indexOf(i.kind));
+    assert.deepStrictEqual(at, at.slice().sort());
+  });
+});
+test('the brief for a new page depends on what the person wants', () => {
+  assert.match(G.brief({kind: 'write', q: {intent: 'tool'}}), /calculator/);
+  assert.match(G.brief({kind: 'write', q: {intent: 'choose'}}), /narrow case/);
 });

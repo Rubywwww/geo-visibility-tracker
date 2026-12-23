@@ -172,7 +172,13 @@ function vHow(){
    .map(function(x){return '<tr><td class="small">'+x[0]+'</td><td>'+G.KINDS[x[1]].name+'</td></tr>';}).join('')+
    '<tr><td class="small">Named in '+R.leaveAlone+'% or more</td><td class="muted">Leave it alone</td></tr></tbody></table>'+
    '<p class="note" style="margin-top:14px">Try the slider above. Then decline some actions in the Actions tab and move to day 60: the lift shrinks, because those pages were never changed.</p></section>'+
-  '<section class="panel c12"><h2>Where the questions come from</h2><table><thead><tr><th>Source</th><th>What to look for</th><th>Questions here</th></tr></thead><tbody>'+Object.keys(G.SOURCES).map(function(k){return '<tr><td>'+G.SOURCES[k].name+'</td><td class="small">'+G.SOURCES[k].how+'</td><td class="num">'+G.QUESTIONS.filter(function(q){return q.source===k;}).length+'</td></tr>';}).join('')+'</tbody></table><p class="note" style="margin-top:14px">The questions and sources in this demo are made up. You can add and delete questions in the Questions tab.</p></section></div>';
+  '<section class="panel c12"><h2>Where the questions come from</h2><ol style="margin:0;padding-left:20px;max-width:80ch">'+
+   '<li><b>List your names.</b> The brand, the product lines, features only you have, and the founder.</li>'+
+   '<li><b>Find real questions.</b> Search Console shows what already brings people in. Prompt research shows what they ask AI tools. Sales calls and support tickets fill the gaps.</li>'+
+   '<li><b>Keep the ones worth winning.</b> Judge each by business value, by what the person wants, and by how hard it is to win.</li>'+
+   '<li><b>Find the gaps.</b> When people ask, does AI name you? When it names you, is it right?</li></ol>'+
+   '<table style="margin-top:14px"><thead><tr><th>What the person wants</th><th>What to make</th><th>Questions here</th></tr></thead><tbody>'+Object.keys(G.INTENTS).map(function(k){return '<tr><td>'+G.INTENTS[k].name+'</td><td class="small">'+G.INTENTS[k].make+'</td><td class="num">'+G.QUESTIONS.filter(function(q){return q.intent===k;}).length+'</td></tr>';}).join('')+'</tbody></table>'+
+   '<p class="note" style="margin-top:14px">Fixes go in this order: improve pages you have, write new pages, then get listed elsewhere. The questions and sources in this demo are made up. You can add and delete questions in the Questions tab.</p></section></div>';
 }
 function flow(){
   function box(x,y,t,q,col){return '<rect class="box" x="'+x+'" y="'+y+'" width="236" height="84" rx="10" style="stroke:'+(col||'var(--line)')+'"/><text x="'+(x+14)+'" y="'+(y+25)+'" font-weight="600">'+t+'</text>'+q.map(function(l,i){return '<text class="q" x="'+(x+14)+'" y="'+(y+46+i*17)+'">'+l+'</text>';}).join('');}
@@ -223,7 +229,7 @@ function waiting(){return lastWeek().items.filter(function(i){return i.status===
 function vActions(){
   var w=lastWeek(),old=state.S.weeks.slice(0,-1).reverse();
   var h='<p class="note" style="margin:0 0 16px">Each report proposes up to '+R.maxActions+' actions. In this demo, earlier weeks count as approved unless you declined them, and the latest week waits for you.</p><h2>Report from day '+w.day+'</h2>';
-  h+=w.items.length?'<div class="cards">'+w.items.map(function(i){return '<article class="card"><div style="display:flex;justify-content:space-between;gap:8px">'+'<span class="pill g-work">'+G.KINDS[i.kind].name+'</span>'+status(i.status)+'</div><h3>'+qLink(i.q)+'</h3><p class="small" style="margin:0"><b>Why:</b> '+esc(i.why)+'</p><p class="small" style="margin:0"><b>Brief:</b> '+G.KINDS[i.kind].brief+'</p>'+buttons(i)+'</article>';}).join('')+'</div>':'<p class="panel muted">No question triggered a rule this week, so there is nothing to approve.</p>';
+  h+=w.items.length?'<div class="cards">'+w.items.map(function(i){return '<article class="card"><div style="display:flex;justify-content:space-between;gap:8px">'+'<span class="pill g-work">'+G.KINDS[i.kind].name+'</span>'+status(i.status)+'</div><h3>'+qLink(i.q)+'</h3><p class="small" style="margin:0"><b>Why:</b> '+esc(i.why)+'</p><p class="small" style="margin:0"><b>Brief:</b> '+G.brief(i)+'</p>'+buttons(i)+'</article>';}).join('')+'</div>':'<p class="panel muted">No question triggered a rule this week, so there is nothing to approve.</p>';
   if(old.length)h+='<h2 class="sec">Earlier actions</h2><div class="tw"><table><thead><tr><th>Day</th><th>Question</th><th>Action</th><th>14 days before</th><th>Latest 14 days</th><th>Status</th><th></th></tr></thead><tbody>'+old.map(function(wk){return wk.items.map(function(i){
     var ready=i.status==='Approved'&&state.day>=i.day+G.KINDS[i.kind].lag+7,b=qRate(i.q,i.day-13,i.day),n=qRate(i.q,state.day-13,state.day);
     return '<tr><td class="num">'+i.day+'</td><td>'+qLink(i.q)+'</td><td class="small">'+G.KINDS[i.kind].name+'</td><td class="num">'+p0(b)+'</td><td class="num">'+(i.status!=='Approved'?'<span class="muted">Not changed</span>':ready?p0(n)+' <span class="xs '+cls(n-b)+'">'+pts(n-b)+'</span>':'<span class="muted">Too early</span>')+'</td><td>'+status(i.status)+'</td><td><button class="btn sec xs" data-dec="'+(i.status==='Declined'?'yes':'no')+'" data-key="'+i.key+'">'+(i.status==='Declined'?'Approve':'Decline')+'</button></td></tr>';}).join('');}).join('')+'</tbody></table></div>';
@@ -238,7 +244,9 @@ function addForm(){
   return '<form class="panel form" id="addForm" novalidate><h2>Add a question</h2><label>Question, in the words a buyer would use<input type="text" name="text" maxlength="140" autocomplete="off"></label><div class="fields">'+
    '<label>Topic<select name="topic">'+options(G.TOPICS.map(function(t){return [t,t];}))+'</select></label>'+
    '<label>Where it came from<select name="source">'+options(Object.keys(G.SOURCES).map(function(k){return [k,G.SOURCES[k].name];}))+'</select></label>'+
-   '<label>Group<select name="group">'+options([['work','Worked on: we will improve it'],['ctl','Control: we will only watch it']])+'</select></label>'+
+   '<label>What does the person want?<select name="intent">'+options(Object.keys(G.INTENTS).map(function(k){return [k,G.INTENTS[k].name];}))+'</select></label>'+
+   '<label>Business value<select name="value">'+options(Object.keys(G.VALUES).map(function(k){return [k,G.VALUES[k]];}))+'</select></label>'+
+   '<label>Group<select name="group">'+options([['work','Worked on'],['ctl','Control']])+'</select></label>'+
    '<label>Do we have a page on it?<select name="page">'+options([['no','No'],['yes','Yes']])+'</select></label></div>'+
    '<p class="err" id="addErr" role="alert"></p><button class="btn" type="submit">Add question</button> <button class="btn sec" type="button" data-bank="cancel">Cancel</button></form>';
 }
@@ -251,7 +259,12 @@ function vQuestions(){
   '<p class="small" style="margin:0 0 14px"><span class="pill g-work">Worked on</span> We improve or write pages for these. &nbsp; <span class="pill g-ctl">Control</span> We only watch these, to see what would have happened anyway.</p><p class="note" style="margin:0 0 14px">Changes are saved in this browser only. The demo simulates an added question from day 1. In a real pilot, lock the list before day '+R.baselineDays+': deleting weak questions later would make the result look better than it is.</p>'+
   '<div class="tw"><table><thead><tr><th>Question</th><th>Topic</th><th>Group</th><th>Mention rate</th><th>Since the start</th><th>What is happening</th><th></th></tr></thead><tbody>'+qs.map(function(q){
     var r=G.mentionRate(rows.filter(function(a){return a.q.id===q.id;})),d=r-qRate(q,1,R.baselineDays);
-    return '<tr><td>'+qLink(q)+'<br><span class="xs muted">'+(q.added?'Added by you, from ':'From ')+G.SOURCES[q.source].name.toLowerCase()+'</span></td><td class="small">'+q.topic+'</td><td>'+group(q)+'</td><td class="num">'+p0(r)+'</td><td class="num '+cls(d)+'">'+pts(d)+'</td><td class="small">'+reading(q)+'</td><td><button class="btn sec xs" data-del="'+q.id+'" aria-label="Delete: '+esc(q.text)+'">Delete</button></td></tr>';}).join('')+'</tbody></table></div>';
+    return '<tr><td>'+qLink(q)+'<br><span class="xs muted">'+(q.added?'Added by you, from ':'From ')+G.SOURCES[q.source].name+'<br>'+G.INTENTS[q.intent].name+' · '+G.VALUES[q.value]+' · '+G.difficulty(q)+' to win</span></td><td class="small">'+q.topic+'</td><td>'+group(q)+'</td><td class="num">'+p0(r)+'</td><td class="num '+cls(d)+'">'+pts(d)+'</td><td class="small">'+reading(q)+'</td><td><button class="btn sec xs" data-del="'+q.id+'" aria-label="Delete: '+esc(q.text)+'">Delete</button></td></tr>';}).join('')+'</tbody></table></div>'+namesTable();
+}
+
+function namesTable(){
+  return '<h2 class="sec">Does AI know our names?</h2><p class="small" style="margin:0 0 12px">These questions contain our name, so they are scored separately and never count towards the mention rate. Each is asked once a week.</p><div class="tw"><table><thead><tr><th>Name</th><th>Question</th><th>AI knows it</th><th>Facts are right</th><th>Gap</th></tr></thead><tbody>'+G.checkNames(state.day).map(function(c){
+    return '<tr><td><b>'+c.name.name+'</b><br><span class="xs muted">'+c.name.type+'</span></td><td class="small">'+c.name.ask+'</td><td class="num">'+p0(c.known)+'</td><td class="num">'+(c.known?p0(c.right):'<span class="muted">None</span>')+'</td><td class="small">'+c.gap+'</td></tr>';}).join('')+'</tbody></table></div>';
 }
 
 /* ---------- question bank edits, kept in this browser ---------- */
@@ -259,11 +272,11 @@ var STORE='geo-tracker-questions',START=G.QUESTIONS.map(function(q){return q.id;
 function edited(){return G.QUESTIONS.length!==START.length||G.QUESTIONS.some(function(q){return q.added;});}
 function save(){
   var ids=G.QUESTIONS.map(function(q){return q.id;});
-  var data={removed:START.filter(function(id){return ids.indexOf(id)<0;}),added:G.QUESTIONS.filter(function(q){return q.added;}).map(function(q){return {text:q.text,topic:q.topic,source:q.source,page:!!q.page,control:!!q.control};})};
+  var data={removed:START.filter(function(id){return ids.indexOf(id)<0;}),added:G.QUESTIONS.filter(function(q){return q.added;}).map(function(q){return {text:q.text,topic:q.topic,source:q.source,intent:q.intent,value:q.value,page:!!q.page,control:!!q.control};})};
   try{localStorage.setItem(STORE,JSON.stringify(data));}catch(e){/* storage is blocked: edits last until reload */}
 }
 function load(){
-  try{var d=JSON.parse(localStorage.getItem(STORE));if(d){d.added.forEach(G.addQuestion);d.removed.forEach(G.removeQuestion);}}catch(e){G.resetQuestions();}
+  try{var d=JSON.parse(localStorage.getItem(STORE));if(d){d.added.forEach(function(f){G.addQuestion(Object.assign({intent:'choose',value:'medium'},f,G.SOURCES[f.source]?{}:{source:'other'}));});d.removed.forEach(G.removeQuestion);}}catch(e){G.resetQuestions();}
 }
 function bank(what){
   if(what==='add')state.adding=true;
@@ -278,7 +291,7 @@ function del(id){
 }
 document.addEventListener('submit',function(e){
   if(e.target.id!=='addForm')return;e.preventDefault();var f=e.target.elements;
-  var r=G.addQuestion({text:f.text.value,topic:f.topic.value,source:f.source.value,control:f.group.value==='ctl',page:f.page.value==='yes'});
+  var r=G.addQuestion({text:f.text.value,topic:f.topic.value,source:f.source.value,intent:f.intent.value,value:f.value.value,control:f.group.value==='ctl',page:f.page.value==='yes'});
   if(r.error){document.getElementById('addErr').textContent=r.error;f.text.focus();return;}
   state.adding=false;state.undo=null;state.filter='all';save();render();toast('Question added');
 });
