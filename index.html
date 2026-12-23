@@ -174,7 +174,7 @@ function vHow(){
    '<p class="note" style="margin-top:14px">Try the slider above. Then decline some actions in the Actions tab and move to day 60: the lift shrinks, because those pages were never changed.</p></section>'+
   '<section class="panel c12"><h2>Where the questions come from</h2><ol style="margin:0;padding-left:20px;max-width:80ch">'+
    '<li><b>List your names.</b> The brand, the product lines, features only you have, and the founder.</li>'+
-   '<li><b>Find real questions.</b> Search Console shows what already brings people in. Prompt research shows what they ask AI tools. Sales calls and support tickets fill the gaps.</li>'+
+   '<li><b>Find real questions.</b> Search Console shows what already brings people in. Prompt research suggests more. Check those against sales calls and support tickets.</li>'+
    '<li><b>Keep the ones worth winning.</b> Judge each by business value, by what the person wants, and by how hard it is to win.</li>'+
    '<li><b>Find the gaps.</b> When people ask, does AI name you? When it names you, is it right?</li></ol>'+
    '<table style="margin-top:14px"><thead><tr><th>What the person wants</th><th>What to make</th><th>Questions here</th></tr></thead><tbody>'+Object.keys(G.INTENTS).map(function(k){return '<tr><td>'+G.INTENTS[k].name+'</td><td class="small">'+G.INTENTS[k].make+'</td><td class="num">'+G.QUESTIONS.filter(function(q){return q.intent===k;}).length+'</td></tr>';}).join('')+'</tbody></table>'+

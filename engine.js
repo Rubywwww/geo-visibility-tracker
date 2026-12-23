@@ -33,7 +33,7 @@ var ENGINES = [
 /* Where a buyer question was found. */
 var SOURCES = {
   search:  {name: 'Search Console',   how: 'Searches that already show or bring people to your site'},
-  prompts: {name: 'Prompt research',  how: 'Questions people ask AI tools about your topic. OpenSEO can list them'},
+  prompts: {name: 'Prompt research',  how: 'Questions a tool such as OpenSEO suggests for your topic, to check with real buyers'},
   sales:   {name: 'Sales calls',      how: 'Questions buyers ask before they choose a tool'},
   support: {name: 'Support tickets',  how: 'Questions customers ask in their own words'},
   other:   {name: 'Other',            how: 'Anything else, such as forums or interviews'}
