@@ -57,7 +57,7 @@ var QUESTIONS = [
   {id: 'q6', source: 'prompts', intent: 'choose', value: 'high', topic: 'Stock control', text: 'What stock software do independent cafés use?', p: .32, page: 1, lift: .22, control: 1, rivals: [.45, .7, .1, .3]},
   {id: 'q7', source: 'search', intent: 'learn', value: 'medium', topic: 'Waste', text: 'How can a bakery cut daily food waste?', p: .05, page: 0, lift: .38, rivals: [.35, .2, .25, .1]},
   {id: 'q8', source: 'sales', intent: 'choose', value: 'high', topic: 'Waste', text: 'Which tools forecast how much bread to bake?', p: .62, page: 1, lift: .36, dropDay: 22, dropTo: .2, rivals: [.6, .15, .2, .1]},
-  {id: 'q9', source: 'support', intent: 'tool', value: 'medium', topic: 'Waste', text: 'How do I record food waste for a small café?', p: .08, page: 1, lift: 0, rivals: [.3, .4, .3, .15]},
+  {id: 'q9', source: 'support', intent: 'tool', value: 'medium', topic: 'Waste', text: 'How do I record food waste for a small café?', p: .08, page: 1, article: 1, lift: .3, rivals: [.3, .4, .3, .15]},
   {id: 'q10', source: 'search', intent: 'learn', value: 'low', topic: 'Waste', text: 'What is a normal waste rate for a bakery?', p: .20, page: 1, lift: .28, cite: .5, rivals: [.4, .1, .2, .05]},
   {id: 'q11', source: 'sales', intent: 'choose', value: 'medium', topic: 'Waste', text: 'Is food waste software worth it for one shop?', p: .24, page: 1, lift: .2, control: 1, rivals: [.3, .35, .15, .2]},
   {id: 'q12', source: 'prompts', intent: 'tool', value: 'low', topic: 'Waste', text: 'How do I price day-old bread?', p: .15, page: 0, lift: .2, control: 1, rivals: [.25, .1, .05, .1]},
@@ -75,22 +75,29 @@ var QUESTIONS = [
   {id: 'q24', source: 'prompts', intent: 'choose', value: 'medium', topic: 'Allergens', text: 'Do I need software for allergen checks?', p: .22, page: 1, lift: .2, control: 1, rivals: [.25, .2, .5, .1]}
 ];
 /* Names people may look up. These questions do contain our name, so they never count towards the mention rate.
-   known: chance the AI recognises the name. right: chance the description is then correct. */
+   known: chance the AI recognises the name. right: chance the description is then correct.
+   searches: Google searches a month, which a live version would take from Search Console. */
 var NAMES = [
-  {id: 'n1', type: 'Brand',        name: 'Quillstock',       ask: 'What is Quillstock?', known: .93, right: .92},
-  {id: 'n2', type: 'Product line', name: 'Quillstock Count', ask: 'What does Quillstock Count do?', known: .72, right: .88},
-  {id: 'n3', type: 'Own feature',  name: 'CrumbCast',        ask: 'What is CrumbCast in Quillstock?', known: .22, right: .8},
-  {id: 'n4', type: 'Founder',      name: 'Mara Velling',     ask: 'Who is Mara Velling?', known: .66, right: .45}
+  {id: 'n1', type: 'Brand',        name: 'Quillstock',       ask: 'What is Quillstock?', known: .93, right: .92, searches: 390},
+  {id: 'n2', type: 'Product line', name: 'Quillstock Count', ask: 'What does Quillstock Count do?', known: .72, right: .88, searches: 20},
+  {id: 'n3', type: 'Own feature',  name: 'CrumbCast',        ask: 'What is CrumbCast in Quillstock?', known: .22, right: .8, searches: 10},
+  {id: 'n4', type: 'Founder',      name: 'Mara Velling',     ask: 'Who is Mara Velling?', known: .66, right: .45, searches: 70}
 ];
 /* From day 30 the engines name every tool a little more often. The control group is there to catch this. */
 var DRIFT = {day: 30, add: .05};
 
+/* Six kinds of gap. Search demand is read from the names table, the rest from the AI answers. */
+var GAPS = {
+  visibility: 'Visibility gap', positioning: 'Positioning gap', topic: 'Topic gap',
+  format: 'Format gap', mentions: 'Off-site mention gap', demand: 'Brand search gap'
+};
 var KINDS = {
-  facts:   {name: 'Correct the facts',    lag: 8,  brief: 'Fix the claim on our own page first, then ask the cited source to correct it.'},
-  name:    {name: 'Name the product',     lag: 8,  brief: 'Name Quillstock in the paragraph that answers the question, with one specific fact.'},
-  refresh: {name: 'Refresh the page',     lag: 9,  brief: 'Compare with the pages now cited, then update the answer, the figures and the date.'},
-  write:   {name: 'Write a page',         lag: 13},
-  offsite: {name: 'Get listed elsewhere',         lag: 16, brief: 'Ask to join the "best tools" lists that AI answers already cite, or publish a short video walkthrough.'}
+  facts:   {gap: 'positioning', name: 'Correct the facts',    lag: 8,  brief: 'Fix the claim on our own page first, then ask the cited source to correct it.'},
+  name:    {gap: 'visibility', name: 'Name the product',     lag: 8,  brief: 'Name Quillstock in the paragraph that answers the question, with one specific fact.'},
+  refresh: {gap: 'visibility', name: 'Refresh the page',     lag: 9,  brief: 'Compare with the pages now cited, then update the answer, the figures and the date.'},
+  format:  {gap: 'format', name: 'Change the format', lag: 13, brief: 'The page is an article, but people want something to use. Turn it into a template or calculator.'},
+  write:   {gap: 'topic', name: 'Write a page',         lag: 13},
+  offsite: {gap: 'mentions', name: 'Get listed elsewhere',         lag: 16, brief: 'Ask to join the "best tools" lists that AI answers already cite, or publish a short video walkthrough.'}
 };
 
 /* ---------- simulation ---------- */
@@ -134,7 +141,7 @@ function checkNames(day) {                // asked once a week, last 28 days
     });
     var k = pct(known, asked), r = pct(right, known);
     return {name: n, asked: asked, known: k, right: r,
-      gap: k < 50 ? 'AI rarely knows this name' : r < 80 ? 'AI knows it, but gets facts wrong' : 'No gap'};
+      gap: k < 50 ? 'visibility' : r < 80 ? 'positioning' : n.searches < 50 ? 'demand' : null};
   });
 }
 /* How firmly rivals already hold the answer. A live version would use search data here. */
@@ -220,6 +227,7 @@ function diagnose(q, log, day) {
   if (day >= RULES.windowDays && before - recent >= RULES.drop) return set('refresh', 'Mention rate fell from ' + Math.round(before) + '% to ' + Math.round(recent) + '% in 14 days.', 300 + before - recent);
   if (rate >= RULES.leaveAlone) { r.why = 'Named in ' + Math.round(rate) + '% of answers. Leave it alone.'; return r; }
   if (ghost >= RULES.citedNotNamed) return set('name', 'Our page is cited without our name in ' + Math.round(ghost) + '% of answers.', 200 + ghost);
+  if (rate < RULES.low && q.article && q.intent === 'tool') return set('format', 'Named in ' + Math.round(rate) + '% of answers. We have an article, but people want a tool.', 150 + RULES.low - rate);
   if (rate < RULES.low && !q.page) return set('write', 'Named in ' + Math.round(rate) + '% of answers, and we have no page on it.', 100 + RULES.low - rate);
   if (rate < RULES.low) return set('offsite', 'Named in ' + Math.round(rate) + '% of answers. We have a page, but others are cited.', RULES.low - rate);
   return r;
@@ -262,7 +270,7 @@ function series(log, day) {               // rolling rates for the chart, one po
   return out;
 }
 
-var api = {RULES: RULES, BRAND: BRAND, RIVALS: RIVALS, ENGINES: ENGINES, QUESTIONS: QUESTIONS, KINDS: KINDS, SOURCES: SOURCES, TOPICS: TOPICS,
+var api = {RULES: RULES, BRAND: BRAND, RIVALS: RIVALS, ENGINES: ENGINES, QUESTIONS: QUESTIONS, KINDS: KINDS, GAPS: GAPS, SOURCES: SOURCES, TOPICS: TOPICS,
   INTENTS: INTENTS, VALUES: VALUES, NAMES: NAMES, checkNames: checkNames, difficulty: difficulty,
   addQuestion: addQuestion, removeQuestion: removeQuestion, resetQuestions: resetQuestions,
   run: run, collect: collect, series: series, rolling: rolling, between: between, mentionRate: mentionRate, citationRate: citationRate,

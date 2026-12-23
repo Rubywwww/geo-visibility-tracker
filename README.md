@@ -41,9 +41,9 @@ It works like a medical trial. One group gets the treatment, the other does not,
 There are four steps to choose the questions, adapted from a GEO course:
 
 1. **List your names.** Write down the brand, the product lines, any feature only you have, and the founder.
-2. **Find real questions.** Google Search Console shows which searches already bring people to you. Prompt research, for example in OpenSEO, suggests more questions on your topic and shows which sites AI cites. Check those against sales calls and support tickets, because a suggested question is not proof that people ask it.
-3. **Keep the ones worth winning.** Judge each question by its business value, by what the person wants, and by how hard it is to win.
-4. **Find the gaps.** When people ask, does AI name you? When it names you, is it right?
+2. **Collect real questions.** Start with a few seed words, such as "bakery stock", and add words buyers use, such as "for a small shop". Google Search Console and prompt research, for example in OpenSEO, give more ideas. Check them against sales calls and support tickets, because a suggested question is not proof that people ask it.
+3. **Keep the ones worth winning.** Judge each question by its business value, by what the person wants, and by how hard it is to win. Check whether AI already gives the full answer.
+4. **Group them by topic and find the gaps.** When people ask, does AI name you? When it names you, is it right? The six gaps are below.
 
 What the person wants also decides what you make:
 
@@ -122,18 +122,21 @@ These limits are also a judgement. Set them before you start, so the results can
 </details>
 
 <details>
-<summary><b>How does it choose what to fix?</b></summary>
+<summary><b>How does it choose what to fix? (The six gaps)</b></summary>
 
 Every week it checks each worked-on question from top to bottom. The first match becomes the suggested fix.
 
-| What it sees in the last 28 days | Suggested fix |
-|---|---|
-| Answers got a fact about the product wrong 3 or more times | Correct the facts |
-| The mention rate fell by 25 points or more in 14 days | Refresh the page |
-| The product is named in 80% or more of answers | None. It is already winning |
-| Your page is cited without your name in 15% or more of answers | Name the product on the page |
-| The product is named in under 15% of answers, and you have no page | Write a page |
-| The product is named in under 15% of answers, and you have a page | Get listed on other sites that AI tools cite |
+| What it sees in the last 28 days | Gap | Suggested fix |
+|---|---|---|
+| Answers got a fact about the product wrong 3 or more times | Positioning | Correct the facts |
+| The mention rate fell by 25 points or more in 14 days | Visibility | Refresh the page |
+| The product is named in 80% or more of answers | None | None. It is already winning |
+| Your page is cited without your name in 15% or more of answers | Visibility | Name the product on the page |
+| The product is named in under 15% of answers, and your page is the wrong type | Format | Change the format, such as an article into a template |
+| The product is named in under 15% of answers, and you have no page | Topic | Write a page |
+| The product is named in under 15% of answers, and you have a page | Off-site mentions | Get listed on other sites that AI tools cite |
+
+The sixth gap is **brand search**: few people search for you by name. AI answers cannot show this, so it comes from Search Console. The demo shows it under the names in the Questions tab.
 
 If more than three questions need a fix, the most urgent three come first: wrong facts, then pages you already have, then new pages, then other sites.
 

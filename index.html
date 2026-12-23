@@ -167,16 +167,16 @@ function vHow(){
    '<dt>Why 60 days</dt><dd>'+R.baselineDays+' days to measure the starting point, then time for changes to be published and picked up. The final 28-day average covers days '+(R.lastDay-R.windowDays+1)+' to '+R.lastDay+', so early changes have time to show. The end date is a judgement, fixed before the pilot starts.</dd>'+
    '<dt>Decision</dt><dd>On day '+R.lastDay+', look at the lift. At '+R.widen+' points or more, do it for more questions. Under '+R.stop+', stop or rethink. In between, run 30 more days.</dd>'+
   '</dl></section>'+
-  '<section class="panel c6"><h2>How it chooses what to fix</h2><table><thead><tr><th>What it sees in 28 days</th><th>Action</th></tr></thead><tbody>'+
-   [['Described wrongly '+R.wrongFacts+' or more times','facts'],['Mention rate drops '+R.drop+' points in 14 days','refresh'],['Our page is linked, but we are not named','name'],['Named under '+R.low+'%, no page on the topic','write'],['Named under '+R.low+'%, page exists','offsite']]
-   .map(function(x){return '<tr><td class="small">'+x[0]+'</td><td>'+G.KINDS[x[1]].name+'</td></tr>';}).join('')+
-   '<tr><td class="small">Named in '+R.leaveAlone+'% or more</td><td class="muted">Leave it alone</td></tr></tbody></table>'+
+  '<section class="panel c6"><h2>How it chooses what to fix</h2><table><thead><tr><th>What it sees in 28 days</th><th>Gap</th><th>Fix</th></tr></thead><tbody>'+
+   [['Described wrongly '+R.wrongFacts+' or more times','facts'],['Mention rate drops '+R.drop+' points in 14 days','refresh'],['Our page is linked, but we are not named','name'],['Named under '+R.low+'%, page is the wrong type','format'],['Named under '+R.low+'%, no page on the topic','write'],['Named under '+R.low+'%, page exists','offsite']]
+   .map(function(x){return '<tr><td class="small">'+x[0]+'</td><td class="small">'+G.GAPS[G.KINDS[x[1]].gap]+'</td><td class="small">'+G.KINDS[x[1]].name+'</td></tr>';}).join('')+
+   '<tr><td class="small">Named in '+R.leaveAlone+'% or more</td><td class="small muted">None</td><td class="small muted">Leave it alone</td></tr></tbody></table>'+
    '<p class="note" style="margin-top:14px">Try the slider above. Then decline some actions in the Actions tab and move to day 60: the lift shrinks, because those pages were never changed.</p></section>'+
   '<section class="panel c12"><h2>Where the questions come from</h2><ol style="margin:0;padding-left:20px;max-width:80ch">'+
    '<li><b>List your names.</b> The brand, the product lines, features only you have, and the founder.</li>'+
-   '<li><b>Find real questions.</b> Search Console shows what already brings people in. Prompt research suggests more. Check those against sales calls and support tickets.</li>'+
-   '<li><b>Keep the ones worth winning.</b> Judge each by business value, by what the person wants, and by how hard it is to win.</li>'+
-   '<li><b>Find the gaps.</b> When people ask, does AI name you? When it names you, is it right?</li></ol>'+
+   '<li><b>Collect real questions.</b> Start with a few seed words and add words buyers use, such as "for a small shop". Take ideas from Search Console and prompt research, then check them against sales calls and support tickets.</li>'+
+   '<li><b>Keep the ones worth winning.</b> Judge each by business value, by what the person wants, and by how hard it is to win. Check whether AI already gives the full answer.</li>'+
+   '<li><b>Group them by topic</b>, then look for six kinds of gap. The table above shows five. The sixth, brand search, is in the Questions tab under your names.</li></ol>'+
    '<table style="margin-top:14px"><thead><tr><th>What the person wants</th><th>What to make</th><th>Questions here</th></tr></thead><tbody>'+Object.keys(G.INTENTS).map(function(k){return '<tr><td>'+G.INTENTS[k].name+'</td><td class="small">'+G.INTENTS[k].make+'</td><td class="num">'+G.QUESTIONS.filter(function(q){return q.intent===k;}).length+'</td></tr>';}).join('')+'</tbody></table>'+
    '<p class="note" style="margin-top:14px">Fixes go in this order: improve pages you have, write new pages, then get listed elsewhere. The questions and sources in this demo are made up. You can add and delete questions in the Questions tab.</p></section></div>';
 }
@@ -229,7 +229,7 @@ function waiting(){return lastWeek().items.filter(function(i){return i.status===
 function vActions(){
   var w=lastWeek(),old=state.S.weeks.slice(0,-1).reverse();
   var h='<p class="note" style="margin:0 0 16px">Each report proposes up to '+R.maxActions+' actions. In this demo, earlier weeks count as approved unless you declined them, and the latest week waits for you.</p><h2>Report from day '+w.day+'</h2>';
-  h+=w.items.length?'<div class="cards">'+w.items.map(function(i){return '<article class="card"><div style="display:flex;justify-content:space-between;gap:8px">'+'<span class="pill g-work">'+G.KINDS[i.kind].name+'</span>'+status(i.status)+'</div><h3>'+qLink(i.q)+'</h3><p class="small" style="margin:0"><b>Why:</b> '+esc(i.why)+'</p><p class="small" style="margin:0"><b>Brief:</b> '+G.brief(i)+'</p>'+buttons(i)+'</article>';}).join('')+'</div>':'<p class="panel muted">No question triggered a rule this week, so there is nothing to approve.</p>';
+  h+=w.items.length?'<div class="cards">'+w.items.map(function(i){return '<article class="card"><div style="display:flex;justify-content:space-between;gap:8px">'+'<span class="pill g-work">'+G.KINDS[i.kind].name+'</span>'+status(i.status)+'</div><h3>'+qLink(i.q)+'</h3><p class="small" style="margin:0"><b>'+G.GAPS[G.KINDS[i.kind].gap]+':</b> '+esc(i.why)+'</p><p class="small" style="margin:0"><b>Brief:</b> '+G.brief(i)+'</p>'+buttons(i)+'</article>';}).join('')+'</div>':'<p class="panel muted">No question triggered a rule this week, so there is nothing to approve.</p>';
   if(old.length)h+='<h2 class="sec">Earlier actions</h2><div class="tw"><table><thead><tr><th>Day</th><th>Question</th><th>Action</th><th>14 days before</th><th>Latest 14 days</th><th>Status</th><th></th></tr></thead><tbody>'+old.map(function(wk){return wk.items.map(function(i){
     var ready=i.status==='Approved'&&state.day>=i.day+G.KINDS[i.kind].lag+7,b=qRate(i.q,i.day-13,i.day),n=qRate(i.q,state.day-13,state.day);
     return '<tr><td class="num">'+i.day+'</td><td>'+qLink(i.q)+'</td><td class="small">'+G.KINDS[i.kind].name+'</td><td class="num">'+p0(b)+'</td><td class="num">'+(i.status!=='Approved'?'<span class="muted">Not changed</span>':ready?p0(n)+' <span class="xs '+cls(n-b)+'">'+pts(n-b)+'</span>':'<span class="muted">Too early</span>')+'</td><td>'+status(i.status)+'</td><td><button class="btn sec xs" data-dec="'+(i.status==='Declined'?'yes':'no')+'" data-key="'+i.key+'">'+(i.status==='Declined'?'Approve':'Decline')+'</button></td></tr>';}).join('');}).join('')+'</tbody></table></div>';
@@ -263,8 +263,8 @@ function vQuestions(){
 }
 
 function namesTable(){
-  return '<h2 class="sec">Does AI know our names?</h2><p class="small" style="margin:0 0 12px">These questions contain our name, so they are scored separately and never count towards the mention rate. Each is asked once a week.</p><div class="tw"><table><thead><tr><th>Name</th><th>Question</th><th>AI knows it</th><th>Facts are right</th><th>Gap</th></tr></thead><tbody>'+G.checkNames(state.day).map(function(c){
-    return '<tr><td><b>'+c.name.name+'</b><br><span class="xs muted">'+c.name.type+'</span></td><td class="small">'+c.name.ask+'</td><td class="num">'+p0(c.known)+'</td><td class="num">'+(c.known?p0(c.right):'<span class="muted">None</span>')+'</td><td class="small">'+c.gap+'</td></tr>';}).join('')+'</tbody></table></div>';
+  return '<h2 class="sec">Does AI know our names?</h2><p class="small" style="margin:0 0 12px">These questions contain our name, so they are scored separately and never count towards the mention rate. Each is asked once a week.</p><div class="tw"><table><thead><tr><th>Name</th><th>Question</th><th>AI knows it</th><th>Facts are right</th><th>Google searches a month</th><th>Gap</th></tr></thead><tbody>'+G.checkNames(state.day).map(function(c){
+    return '<tr><td><b>'+c.name.name+'</b><br><span class="xs muted">'+c.name.type+'</span></td><td class="small">'+c.name.ask+'</td><td class="num">'+p0(c.known)+'</td><td class="num">'+(c.known?p0(c.right):'<span class="muted">None</span>')+'</td><td class="num">'+c.name.searches+'</td><td class="small">'+(c.gap?'<b>'+G.GAPS[c.gap]+'.</b> '+{visibility:'AI rarely knows this name.',positioning:'AI knows it, but gets facts wrong.',demand:'Few people search for it by name.'}[c.gap]:'<span class="muted">None</span>')+'</td></tr>';}).join('')+'</tbody></table></div>';
 }
 
 /* ---------- question bank edits, kept in this browser ---------- */

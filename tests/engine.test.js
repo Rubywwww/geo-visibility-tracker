@@ -85,7 +85,7 @@ test('name questions never enter the answer log', () => {
   assert.strictEqual(G.checkNames(60)[0].asked, 12);
 });
 test('fixing existing pages comes before new pages, and new pages before other sites', () => {
-  const order = ['facts', 'refresh', 'name', 'write', 'offsite'];
+  const order = ['facts', 'refresh', 'name', 'format', 'write', 'offsite'];
   G.run(60).weeks.forEach(w => {
     const at = w.items.map(i => order.indexOf(i.kind));
     assert.deepStrictEqual(at, at.slice().sort());
@@ -94,4 +94,8 @@ test('fixing existing pages comes before new pages, and new pages before other s
 test('the brief for a new page depends on what the person wants', () => {
   assert.match(G.brief({kind: 'write', q: {intent: 'tool'}}), /calculator/);
   assert.match(G.brief({kind: 'write', q: {intent: 'choose'}}), /narrow case/);
+});
+test('every fix and every name gap belongs to one of the six gaps', () => {
+  const used = new Set(Object.values(G.KINDS).map(k => k.gap).concat(G.checkNames(38).map(c => c.gap).filter(Boolean)));
+  assert.deepStrictEqual([...used].sort(), Object.keys(G.GAPS).sort());
 });
