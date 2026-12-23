@@ -34,7 +34,30 @@ flowchart LR
 | Mention rate | Share of answers that name the product, over a rolling 28 days |
 | Baseline | The first 14 days, with nothing published |
 | Lift | Change in the worked-on questions minus change in the control questions |
-| Decision on day 60 | Widen at 10 or more points of lift, stop under 5, run 30 more days in between |
+
+### Why the pilot runs for 60 days
+
+The pilot needs an end date that is set before it starts. Otherwise it is easy to stop on the first good week, or to keep going without an answer. Day 60 gives each stage enough time:
+
+| Days | What happens | Why it needs the time |
+|---|---|---|
+| 1 to 14 | Measure only | Sets the starting point before anything changes |
+| 14 onwards | Publish up to three actions a week | AI engines take time to pick up new content |
+| 33 to 60 | Final 28-day average | Starts 19 days after the first actions, so early changes have time to show |
+
+A decision on day 30 would mostly measure the time before the changes took effect. Sixty days is a judgement, not an industry standard. Actions approved late in the pilot may not show their full effect by then.
+
+### The decision on day 60
+
+| Lift over the control group | Decision |
+|---|---|
+| 10 points or more | Widen it to more questions, products or countries |
+| From 5 up to 10 | Run 30 more days, then check again |
+| Under 5 | Stop, or rethink the approach |
+
+The thresholds are also a judgement. Set them before the pilot starts, so the results cannot influence them.
+
+### What triggers an action
 
 Each worked-on question is checked against these rules in order. The first match becomes the proposed action.
 

@@ -152,7 +152,8 @@ function vHow(){
    '<dt>28-day window</dt><dd>Every rate is a rolling average. One day of answers is mostly noise.</dd>'+
    '<dt>Baseline</dt><dd>The first '+R.baselineDays+' days only collect. Nothing is published.</dd>'+
    '<dt>Control group</dt><dd>'+G.QUESTIONS.filter(function(q){return q.control;}).length+' of the '+G.QUESTIONS.length+' questions are never worked on. If they rise too, the engines changed and our content did not cause it.</dd>'+
-   '<dt>Decision</dt><dd>On day '+R.lastDay+': widen it at '+R.widen+' or more points above the control group, stop under '+R.stop+', and run 30 more days in between.</dd>'+
+   '<dt>Why 60 days</dt><dd>'+R.baselineDays+' days to measure the starting point, then time for changes to be published and picked up. The final 28-day average covers days '+(R.lastDay-R.windowDays+1)+' to '+R.lastDay+', so early changes have time to show. The end date is a judgement, fixed before the pilot starts.</dd>'+
+   '<dt>Decision</dt><dd>On day '+R.lastDay+', compare the lift over the control group. At '+R.widen+' points or more, widen the work to more questions. Under '+R.stop+', stop or rethink. In between, run 30 more days.</dd>'+
   '</dl></section>'+
   '<section class="panel c6"><h2>What triggers an action</h2><table><thead><tr><th>Signal in the window</th><th>Action</th></tr></thead><tbody>'+
    [['Described wrongly '+R.wrongFacts+' or more times','facts'],['Mention rate drops '+R.drop+' points in 14 days','refresh'],['Our page is cited, but we are not named','name'],['Named under '+R.low+'%, no page on the topic','write'],['Named under '+R.low+'%, page exists','offsite']]
