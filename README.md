@@ -36,9 +36,6 @@ It works like a medical trial. One group gets the treatment, the other does not,
 - Control questions name it about 4 points more often, although nobody touched them.
 - So about 4 points would probably have happened anyway. The other 18 are the **lift**, the part you can credit to your work.
 
-<<<<<<< HEAD
-Without the control group, you would have claimed all 22.
-
 ## Where the questions come from
 
 There are four steps to choose the questions, adapted from a GEO course:
@@ -60,8 +57,6 @@ Leave your product's name out of these questions. If you name it, the AI will ne
 
 Put questions from the same topics in both groups, so the comparison is fair. Fix the list before day 14. Deleting weak questions later would make the result look better than it is.
 
-=======
->>>>>>> da22b6a70fbfbd83a5f8958e65ce43bec6264cf2
 ## How it works
 
 ```mermaid
